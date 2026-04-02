@@ -1,0 +1,19 @@
+# dependencies
+/node_modules
+
+# vite
+/dist
+
+# env
+.env
+.env*.local
+
+# debug
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# typescript
+
+# vercel
+.vercel

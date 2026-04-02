@@ -1,0 +1,21 @@
+.DS_Store
+.cursor/
+*.log
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+
+# Node / frontend
+node_modules/
+dist/
+**/.next/
+.env
+.env.local
+.env.*.local
+npm-debug.log*
+yarn-error.log*

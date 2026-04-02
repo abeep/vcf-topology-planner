@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Topology plans — summary</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f4f5;
+        --card: #fff;
+        --border: #d4d4d8;
+        --text: #18181b;
+        --muted: #71717a;
+        --accent: #2563eb;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #18181b;
+          --card: #27272a;
+          --border: #3f3f46;
+          --text: #fafafa;
+          --muted: #a1a1aa;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 15px;
+        color: var(--text);
+        background: var(--bg);
+        line-height: 1.45;
+      }
+      .wrap {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 24px 16px 48px;
+      }
+      header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 1.35rem;
+        font-weight: 700;
+      }
+      .actions {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      a {
+        color: var(--accent);
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      button {
+        font: inherit;
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--card);
+        color: var(--text);
+        cursor: pointer;
+      }
+      button:hover {
+        filter: brightness(0.97);
+      }
+      button:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        overflow: hidden;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      }
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.88rem;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 10px 12px;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      th {
+        font-weight: 600;
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        background: #fafafa;
+      }
+      @media (prefers-color-scheme: dark) {
+        th {
+          background: #1f1f23;
+        }
+      }
+      tr:last-child td {
+        border-bottom: none;
+      }
+      tbody tr:hover td {
+        background: rgba(37, 99, 235, 0.06);
+      }
+      .mono {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 0.78rem;
+        word-break: break-all;
+      }
+      .muted {
+        color: var(--muted);
+        font-size: 0.85rem;
+      }
+      #status {
+        margin: 0 0 16px;
+        padding: 10px 12px;
+        border-radius: 8px;
+        font-size: 0.9rem;
+      }
+      #status.error {
+        background: #fef2f2;
+        color: #991b1b;
+        border: 1px solid #fecaca;
+      }
+      @media (prefers-color-scheme: dark) {
+        #status.error {
+          background: #450a0a;
+          color: #fecaca;
+          border-color: #7f1d1d;
+        }
+      }
+      #status.loading {
+        color: var(--muted);
+      }
+      .empty {
+        padding: 24px;
+        text-align: center;
+        color: var(--muted);
+      }
+      .count {
+        font-size: 0.85rem;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div>
+          <h1>Topology plans</h1>
+          <p class="muted" style="margin: 6px 0 0">All plans from <code class="mono">GET /api/v1/topology-plans</code></p>
+        </div>
+        <div class="actions">
+          <button type="button" id="refresh" title="Reload list">Refresh</button>
+          <a href="/">← Topology editor</a>
+        </div>
+      </header>
+
+      <p id="status" class="loading" role="status">Loading…</p>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table aria-label="Topology plans">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Status</th>
+                <th>Version</th>
+                <th>Source</th>
+                <th>IDs</th>
+                <th>Plan ID</th>
+              </tr>
+            </thead>
+            <tbody id="rows">
+              <tr>
+                <td colspan="6" class="empty">—</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <p class="count" id="count" style="margin-top: 12px"></p>
+    </div>
+
+    <script>
+      (function () {
+        var API = "/api/v1/topology-plans";
+        var statusEl = document.getElementById("status");
+        var rowsEl = document.getElementById("rows");
+        var countEl = document.getElementById("count");
+        var refreshBtn = document.getElementById("refresh");
+
+        function esc(s) {
+          if (s == null || s === "") return "—";
+          return String(s)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+        }
+
+        function shortId(s) {
+          if (!s) return "—";
+          return s.length > 12 ? s.slice(0, 8) + "…" : s;
+        }
+
+        function load() {
+          statusEl.className = "loading";
+          statusEl.textContent = "Loading…";
+          refreshBtn.disabled = true;
+          rowsEl.innerHTML = '<tr><td colspan="6" class="empty">Loading…</td></tr>';
+
+          fetch(API, { headers: { Accept: "application/json" } })
+            .then(function (r) {
+              return r.text().then(function (text) {
+                var data = null;
+                try {
+                  data = text ? JSON.parse(text) : null;
+                } catch (e) {
+                  data = null;
+                }
+                if (!r.ok) {
+                  var detail =
+                    data && data.detail
+                      ? typeof data.detail === "string"
+                        ? data.detail
+                        : JSON.stringify(data.detail)
+                      : r.status + " " + r.statusText;
+                  var err = new Error(detail);
+                  err.status = r.status;
+                  throw err;
+                }
+                return data;
+              });
+            })
+            .then(function (plans) {
+              statusEl.className = "";
+              statusEl.textContent = "";
+              statusEl.style.display = "none";
+              refreshBtn.disabled = false;
+
+              if (!Array.isArray(plans) || plans.length === 0) {
+                rowsEl.innerHTML =
+                  '<tr><td colspan="6" class="empty">No topology plans found. Create one via the API or seed data.</td></tr>';
+                countEl.textContent = "0 plans";
+                return;
+              }
+
+              countEl.textContent = plans.length + " plan" + (plans.length === 1 ? "" : "s");
+
+              rowsEl.innerHTML = plans
+                .map(function (p) {
+                  var desc = p.description ? esc(p.description) : "—";
+                  if (desc.length > 80) desc = desc.slice(0, 77) + "…";
+                  return (
+                    "<tr>" +
+                    "<td><strong>" +
+                    esc(p.name) +
+                    "</strong>" +
+                    (p.description
+                      ? '<br><span class="muted">' + desc + "</span>"
+                      : "") +
+                    "</td>" +
+                    "<td>" +
+                    esc(p.status) +
+                    "</td>" +
+                    "<td>" +
+                    esc(String(p.version)) +
+                    "</td>" +
+                    "<td>" +
+                    esc(p.source_type) +
+                    "</td>" +
+                    "<td class=\"mono\" style=\"font-size:0.75rem\">cust " +
+                    shortId(p.customer_id) +
+                    "<br>site " +
+                    shortId(p.site_id) +
+                    "<br>tenant " +
+                    shortId(p.tenant_id) +
+                    "</td>" +
+                    "<td class=\"mono\" title=\"" +
+                    esc(p.id) +
+                    "\">" +
+                    esc(p.id) +
+                    "</td>" +
+                    "</tr>"
+                  );
+                })
+                .join("");
+            })
+            .catch(function (err) {
+              statusEl.style.display = "";
+              statusEl.className = "error";
+              var st = err.status;
+              var msg = err.message || String(err);
+              var hint = "";
+              if (st === 502) {
+                hint =
+                  " Vite proxy could not reach the API (nothing listening on the proxy target, usually http://127.0.0.1:8000). Start: cd backend && uvicorn app.main:app --reload --port 8000";
+              } else if (st === 503) {
+                hint =
+                  " (503 = service/database issue — message above is from the API; often PostgreSQL not running or DATABASE_URL wrong, or schema not applied.)";
+              } else if (st === 500) {
+                hint =
+                  " 500 means the backend answered but failed inside the request — commonly DB connection or missing tables. Check the terminal where uvicorn runs; fix PostgreSQL and run infra/sql scripts per README.";
+              } else if (!st && (msg === "Failed to fetch" || msg.indexOf("NetworkError") >= 0)) {
+                hint =
+                  " Open this page from the Vite dev server (http://localhost:3000/topologies.html) so /api is proxied, or set a public API URL.";
+              }
+              statusEl.textContent = "Failed to load topologies: " + msg + "." + hint;
+              refreshBtn.disabled = false;
+              rowsEl.innerHTML =
+                '<tr><td colspan="6" class="empty">Fix the issue above and click Refresh.</td></tr>';
+              countEl.textContent = "";
+            });
+        }
+
+        document.getElementById("refresh").addEventListener("click", load);
+        load();
+      })();
+    </script>
+  </body>
+</html>

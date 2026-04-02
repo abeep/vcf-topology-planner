@@ -1,0 +1,847 @@
+.shell {
+  padding: 48px 24px 64px;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+
+.appHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  align-items: flex-start;
+  margin-bottom: 28px;
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: rgba(255, 251, 245, 0.74);
+  backdrop-filter: blur(14px);
+}
+
+.brandBlock {
+  display: grid;
+  gap: 6px;
+}
+
+.brandKicker {
+  margin: 0;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+}
+
+.brandTitle {
+  font-size: 1.05rem;
+  color: var(--text);
+}
+
+.workspaceNav {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.workspaceNavLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 120px;
+  padding: 12px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 700;
+}
+
+.workspaceNavLinkActive {
+  background: linear-gradient(135deg, #9f3d17, #c56b24);
+  color: #fffaf3;
+  border-color: transparent;
+}
+
+.hero {
+  max-width: 760px;
+  margin-bottom: 28px;
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.78rem;
+  color: var(--accent);
+  margin: 0 0 10px;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 6vw, 4.8rem);
+  line-height: 0.98;
+  margin: 0;
+  max-width: 10ch;
+}
+
+.lede {
+  font-size: 1.08rem;
+  line-height: 1.7;
+  color: var(--muted);
+  max-width: 64ch;
+  margin-top: 18px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(320px, 0.9fr);
+  gap: 22px;
+  align-items: flex-start;
+}
+
+.contextPanel {
+  padding: 28px;
+  margin-bottom: 22px;
+}
+
+.canvasPanel {
+  padding: 28px;
+  margin-top: 22px;
+}
+
+.drGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr);
+  gap: 22px;
+  align-items: flex-start;
+}
+
+.panel {
+  background: var(--panel);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--line);
+  border-radius: 28px;
+  box-shadow: 0 18px 60px rgba(80, 53, 24, 0.08);
+}
+
+.formPanel {
+  padding: 28px;
+}
+
+.summaryPanel {
+  padding: 28px;
+  position: sticky;
+  top: 24px;
+}
+
+.formHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+  margin-bottom: 22px;
+}
+
+h2 {
+  margin: 0 0 6px;
+  font-size: 1.45rem;
+}
+
+h3 {
+  margin: 0 0 10px;
+  font-size: 1rem;
+}
+
+.formHeader p,
+.field p,
+.callout p,
+.stats span {
+  color: var(--muted);
+}
+
+.status {
+  white-space: nowrap;
+  padding: 10px 14px;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  border: 1px solid transparent;
+}
+
+.status.ok {
+  background: rgba(31, 107, 70, 0.12);
+  color: var(--ok);
+  border-color: rgba(31, 107, 70, 0.18);
+}
+
+.status.warn {
+  background: rgba(153, 93, 0, 0.12);
+  color: var(--warn);
+  border-color: rgba(153, 93, 0, 0.18);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.contextGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+label {
+  font-size: 0.94rem;
+  font-weight: 700;
+}
+
+input,
+textarea,
+select,
+button {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--panel-strong);
+  border-radius: 16px;
+  padding: 14px 16px;
+  color: var(--text);
+}
+
+button {
+  width: auto;
+  min-width: 240px;
+  background: linear-gradient(135deg, #9f3d17, #c56b24);
+  color: #fffaf3;
+  border: none;
+  cursor: pointer;
+}
+
+textarea {
+  resize: vertical;
+  min-height: 96px;
+}
+
+.secondaryButton {
+  background: var(--panel-strong);
+  color: var(--accent);
+  border: 1px solid var(--line);
+}
+
+.tertiaryButton {
+  min-width: 0;
+  width: auto;
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid rgba(168, 77, 28, 0.22);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.saveSection {
+  margin-top: 6px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 18px 0 20px;
+}
+
+.stats div {
+  background: var(--accent-soft);
+  border-radius: 20px;
+  padding: 16px;
+}
+
+.stats strong {
+  display: block;
+  font-size: 2rem;
+  margin-bottom: 4px;
+  color: var(--accent);
+}
+
+.callout {
+  background: rgba(255, 255, 255, 0.55);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 18px;
+  margin-top: 16px;
+}
+
+.topologyList {
+  list-style: none;
+  padding: 0;
+}
+
+.selectionHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.selectionGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.compactField {
+  margin-bottom: 0;
+}
+
+.topologyChip {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.72);
+  padding: 14px 16px;
+  color: var(--text);
+}
+
+.topologyChip span {
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.activeChip {
+  background: rgba(168, 77, 28, 0.12);
+  border-color: rgba(168, 77, 28, 0.26);
+}
+
+.canvasHeader {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+
+.canvasHeader p {
+  margin: 6px 0 0;
+  color: var(--muted);
+}
+
+.canvasMeta {
+  display: grid;
+  gap: 8px;
+  justify-items: end;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.canvasSurface {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  align-items: flex-start;
+  padding: 8px 0 4px;
+}
+
+.topologyExplorer {
+  display: grid;
+  grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.6fr);
+  gap: 18px;
+}
+
+.topologyTreePanel {
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.62);
+  padding: 18px;
+}
+
+.topologyCanvasStack {
+  display: grid;
+  gap: 18px;
+}
+
+.inspectorGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.inspectorStat {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 14px;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.inspectorStat span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin-bottom: 6px;
+}
+
+.inspectorStat strong {
+  display: block;
+  word-break: break-word;
+}
+
+.inspectorLists {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.treeList {
+  list-style: none;
+  margin: 0;
+  padding-left: 14px;
+  display: grid;
+  gap: 10px;
+}
+
+.treeSearchField {
+  margin-bottom: 16px;
+}
+
+.treeNodeRow {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 8px;
+  align-items: start;
+}
+
+.treeToggleButton,
+.treeToggleSpacer {
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  border-radius: 999px;
+}
+
+.treeToggleButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  min-width: 28px;
+  background: rgba(255, 255, 255, 0.82);
+  color: var(--accent);
+  border: 1px solid var(--line);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.treeToggleSpacer {
+  display: block;
+}
+
+.treeNodeButton {
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.82);
+  color: var(--text);
+  padding: 12px 14px;
+}
+
+.treeNodeButtonActive {
+  background: rgba(168, 77, 28, 0.12);
+  border-color: rgba(168, 77, 28, 0.26);
+}
+
+.treeNodeType {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.treeNodeId {
+  font-size: 0.84rem;
+  color: var(--muted);
+  word-break: break-word;
+}
+
+.validationToolbar {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 18px;
+  flex-wrap: wrap;
+}
+
+.validationToolbar p {
+  margin: 0;
+  color: var(--muted);
+  max-width: 72ch;
+}
+
+.validationPanel {
+  display: grid;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.drMeta {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.drMeta span {
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.62);
+  border: 1px solid var(--line);
+}
+
+.simulationChecks {
+  display: grid;
+  gap: 10px;
+  margin: 8px 0 16px;
+}
+
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text);
+}
+
+.checkRow input {
+  width: auto;
+  margin: 0;
+}
+
+.validationSummary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.validationStat {
+  background: rgba(255, 255, 255, 0.58);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+}
+
+.validationStat strong {
+  display: block;
+  font-size: 1.8rem;
+  color: var(--accent);
+}
+
+.validationStat span {
+  color: var(--muted);
+}
+
+.issueList {
+  display: grid;
+  gap: 12px;
+}
+
+.issueCard {
+  border-radius: 18px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.78);
+}
+
+.issue-warning {
+  background: rgba(255, 248, 235, 0.92);
+}
+
+.issue-error {
+  background: rgba(255, 239, 235, 0.92);
+  border-color: rgba(164, 52, 26, 0.18);
+}
+
+.issue-info {
+  background: rgba(240, 248, 255, 0.92);
+}
+
+.issueHeader {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.issueSeverity {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(168, 77, 28, 0.12);
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+}
+
+.canvasLane {
+  background: rgba(255, 255, 255, 0.58);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 16px;
+  min-height: 220px;
+}
+
+.laneLabel {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+
+.laneNodes {
+  display: grid;
+  gap: 12px;
+}
+
+.nodeCard {
+  width: 100%;
+  min-width: 0;
+  text-align: left;
+  border-radius: 18px;
+  padding: 14px;
+  border: 1px solid rgba(62, 48, 34, 0.12);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(252, 247, 240, 0.9));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.nodeCardActive {
+  border-color: rgba(168, 77, 28, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.65),
+    0 0 0 2px rgba(168, 77, 28, 0.14);
+}
+
+.nodeCard strong {
+  display: block;
+  margin: 4px 0 6px;
+}
+
+.nodeCard p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  word-break: break-word;
+}
+
+.nodeType {
+  display: inline-block;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.node-datacenter {
+  background: linear-gradient(180deg, rgba(255, 244, 230, 0.98), rgba(255, 236, 210, 0.92));
+}
+
+.node-management-domain,
+.node-workload-domain {
+  background: linear-gradient(180deg, rgba(250, 244, 255, 0.98), rgba(242, 234, 250, 0.92));
+}
+
+.node-cluster {
+  background: linear-gradient(180deg, rgba(237, 248, 244, 0.98), rgba(225, 243, 236, 0.92));
+}
+
+.node-host {
+  background: linear-gradient(180deg, rgba(244, 246, 250, 0.98), rgba(234, 238, 244, 0.92));
+}
+
+.okBox {
+  border-color: rgba(31, 107, 70, 0.24);
+  background: rgba(243, 255, 249, 0.88);
+}
+
+.warnBox {
+  border-color: rgba(153, 93, 0, 0.24);
+  background: rgba(255, 248, 235, 0.92);
+}
+
+.errorCard {
+  display: grid;
+  gap: 14px;
+  padding: 8px 0;
+}
+
+.errorBadge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(164, 52, 26, 0.12);
+  color: #8f2f16;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.errorActions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.loadingStack {
+  display: grid;
+  gap: 18px;
+}
+
+.loadingGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.loadingBar,
+.loadingBlock,
+.loadingPanel,
+.loadingLane {
+  position: relative;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--line);
+}
+
+.loadingBar::after,
+.loadingBlock::after,
+.loadingPanel::after,
+.loadingLane::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
+  animation: workspaceLoading 1.5s infinite;
+}
+
+.loadingBar {
+  height: 18px;
+  border-radius: 999px;
+}
+
+.loadingBarWide {
+  width: min(420px, 100%);
+}
+
+.loadingBarMedium {
+  width: min(320px, 100%);
+}
+
+.loadingBlock {
+  height: 92px;
+  border-radius: 18px;
+}
+
+.loadingPanel {
+  height: 160px;
+  border-radius: 22px;
+}
+
+.loadingCanvas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.loadingLane {
+  height: 240px;
+  border-radius: 22px;
+}
+
+@keyframes workspaceLoading {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 8px;
+}
+
+.codeBlock pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: "SFMono-Regular", Consolas, monospace;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 1024px) {
+  .appHeader,
+  .grid,
+  .drGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .appHeader {
+    align-items: flex-start;
+  }
+
+  .workspaceNav {
+    justify-content: flex-start;
+  }
+
+  .summaryPanel {
+    position: static;
+  }
+
+  .contextGrid,
+  .selectionGrid,
+  .fields,
+  .validationSummary,
+  .inspectorGrid,
+  .inspectorLists,
+  .loadingGrid,
+  .loadingCanvas,
+  .topologyExplorer {
+    grid-template-columns: 1fr;
+  }
+
+  .canvasMeta {
+    justify-items: start;
+  }
+}

@@ -1,0 +1,1734 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 15px;
+  color: #1a1a1a;
+  background: #f4f4f5;
+}
+
+#root {
+  height: 100%;
+}
+
+.appRoot {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-height: 0;
+}
+
+.appBar {
+  flex: 0 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 10px 16px;
+  border-bottom: 1px solid #d4d4d8;
+  background: #fff;
+}
+
+.appBrand {
+  flex: 0 0 auto;
+}
+
+.appMenu {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.appMenuBtn {
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+  color: #3f3f46;
+}
+
+.appMenuBtn:hover {
+  background: #f4f4f5;
+}
+
+.appMenuBtnActive {
+  background: #e4e4e7;
+  color: #18181b;
+  font-weight: 600;
+}
+
+.appHint {
+  margin-left: auto;
+  font-size: 0.8rem;
+  color: #71717a;
+}
+
+.appBarLink {
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.appBarLink:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 720px) {
+  .appHint {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
+.topologyWorkspace {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+}
+
+.topologyWorkspace > .flowPane {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.topologyToolbar {
+  flex: 0 0 auto;
+  padding: 8px 12px;
+  border-bottom: 1px solid #d4d4d8;
+  background: #fafafa;
+}
+
+.topologyToolbarActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.topologyToolbarBtn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid #d4d4d8;
+  background: #fff;
+  font: inherit;
+  font-size: 0.86rem;
+  cursor: pointer;
+  color: #27272a;
+}
+
+.topologyToolbarBtn:hover:not(:disabled) {
+  background: #f4f4f5;
+}
+
+.topologyToolbarBtn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.topologyToolbarBtnGhost {
+  background: transparent;
+}
+
+.topologyToolbarPlan {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 8px;
+}
+
+.topologyToolbarPlanLabel {
+  font-size: 0.78rem;
+  color: #71717a;
+}
+
+.topologyToolbarInput {
+  width: min(320px, 42vw);
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid #d4d4d8;
+  font: inherit;
+  font-size: 0.86rem;
+}
+
+.topologyToolbarStatus {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  color: #52525b;
+}
+
+.editorRow {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: row;
+  min-height: 0;
+  min-width: 0;
+}
+
+.editorRow > * {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+}
+
+.flowPane {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: row;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+}
+
+/* Collapsible side panels (tree + palette) */
+.flowPaneSide {
+  display: flex;
+  flex-direction: row;
+  flex-shrink: 0;
+  align-items: stretch;
+  min-height: 0;
+}
+
+.flowPaneSideLeft:not(.flowPaneSideCollapsed) {
+  flex: 0 0 min(240px, 38vw);
+  max-width: 38vw;
+}
+
+.flowPaneSideLeft.flowPaneSideCollapsed {
+  flex: 0 0 28px;
+}
+
+.flowPaneSideRight:not(.flowPaneSideCollapsed) {
+  flex: 0 0 min(280px, 44vw);
+  max-width: 44vw;
+}
+
+.flowPaneSideRight.flowPaneSideCollapsed {
+  flex: 0 0 28px;
+}
+
+.flowPaneSideLeft:not(.flowPaneSideCollapsed) .topologyTree,
+.flowPaneSideRight:not(.flowPaneSideCollapsed) .palette {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+}
+
+.flowPaneSideHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.flowPaneSideHeader .treePanelTitle,
+.flowPaneSideHeader .paletteTitle {
+  margin-bottom: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.flowPaneSideCollapseBtn {
+  flex-shrink: 0;
+  padding: 4px 8px;
+  border: 1px solid #d4d4d8;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 0.75rem;
+  line-height: 1;
+  color: #52525b;
+}
+
+.flowPaneSideCollapseBtn:hover {
+  background: #f4f4f5;
+  border-color: #a1a1aa;
+  color: #18181b;
+}
+
+.flowPaneRail {
+  align-self: stretch;
+  width: 100%;
+  min-height: 120px;
+  border: none;
+  border-right: 1px solid #d4d4d8;
+  background: #f4f4f5;
+  cursor: pointer;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #71717a;
+  padding: 12px 4px;
+  font-family: inherit;
+}
+
+.flowPaneRail:hover {
+  background: #e4e4e7;
+  color: #3f3f46;
+}
+
+.flowPaneRailRight {
+  border-right: none;
+  border-left: 1px solid #d4d4d8;
+}
+
+/* Left: topology tree */
+.topologyTree {
+  overflow: auto;
+  padding: 12px;
+  border-right: 1px solid #d4d4d8;
+  background: #fafafa;
+}
+
+.treePanelTitle {
+  margin: 0 0 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #71717a;
+}
+
+.treePanelHelp {
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  color: #71717a;
+  line-height: 1.35;
+}
+
+.treePanelCrud {
+  margin-bottom: 12px;
+  padding: 10px 10px 12px;
+  border-radius: 8px;
+  border: 1px solid #e4e4e7;
+  background: #fff;
+}
+
+.treePanelCrudBlock {
+  margin-bottom: 10px;
+}
+
+.treePanelCrudBlock:last-child {
+  margin-bottom: 0;
+}
+
+.treePanelCrudTitle {
+  margin: 0 0 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #52525b;
+}
+
+.treePanelCrudSub {
+  margin: 8px 0 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #3f3f46;
+}
+
+.treePanelCrudRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.treePanelCrudRowStack {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+@media (min-width: 420px) {
+  .treePanelCrudRowStack {
+    flex-direction: row;
+    align-items: center;
+  }
+}
+
+.treePanelCrudLabel {
+  flex: 0 0 auto;
+  font-size: 0.75rem;
+  color: #52525b;
+}
+
+.treePanelCrudLabelWide {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.75rem;
+  color: #52525b;
+}
+
+.treePanelSelect,
+.treePanelInput {
+  flex: 1 1 auto;
+  min-width: 0;
+  font: inherit;
+  font-size: 0.82rem;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: 1px solid #d4d4d8;
+  background: #fff;
+  color: #18181b;
+}
+
+.treePanelCrudBtn {
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: 6px;
+  border: 1px solid #d4d4d8;
+  background: #fafafa;
+  color: #27272a;
+  cursor: pointer;
+}
+
+.treePanelCrudBtn:hover {
+  background: #f4f4f5;
+  border-color: #a1a1aa;
+}
+
+.treePanelDeleteBtn {
+  margin-top: 10px;
+  width: 100%;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border-radius: 6px;
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+  cursor: pointer;
+}
+
+.treePanelDeleteBtn:hover {
+  background: #fee2e2;
+}
+
+.treeEmpty {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #52525b;
+}
+
+.treeRoot,
+.treeChildren {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.treeItem {
+  margin: 0;
+}
+
+.treeRow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  border-radius: 6px;
+}
+
+.treeRow:hover {
+  background: #f4f4f5;
+}
+
+.treeRowSelected {
+  background: #e4e4e7;
+}
+
+.treeRowDragging {
+  opacity: 0.65;
+  outline: 1px dashed #6366f1;
+}
+
+.treeRowDropValid {
+  outline: 2px solid #22c55e;
+  outline-offset: -1px;
+  background: #ecfdf5;
+}
+
+.treeRowDropInvalid {
+  outline: 2px solid #f87171;
+  outline-offset: -1px;
+  background: #fef2f2;
+}
+
+.treeContextMenu {
+  min-width: 200px;
+  max-width: min(280px, calc(100vw - 24px));
+  padding: 8px 0;
+  border-radius: 8px;
+  border: 1px solid #e4e4e7;
+  background: #fff;
+  box-shadow: 0 10px 40px rgba(24, 24, 27, 0.18);
+}
+
+.treeContextMenuTitle {
+  padding: 4px 12px 6px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #71717a;
+}
+
+.treeContextMenuItem {
+  display: block;
+  width: 100%;
+  padding: 8px 14px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  font-size: 0.84rem;
+  color: #27272a;
+  cursor: pointer;
+}
+
+.treeContextMenuItem:hover {
+  background: #f4f4f5;
+}
+
+.treeContextMenuDanger {
+  color: #b91c1c;
+}
+
+.treeContextMenuDanger:hover {
+  background: #fef2f2;
+}
+
+.treeContextMenuBlock {
+  padding: 6px 12px 10px;
+  border-top: 1px solid #f4f4f5;
+  border-bottom: 1px solid #f4f4f5;
+}
+
+.treeContextMenuLabel {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #52525b;
+}
+
+.treeContextMenuRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.treeContextMenuHint {
+  margin: 0;
+  padding: 8px 12px 4px;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: #71717a;
+}
+
+.treeToggle {
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font-size: 0.72rem;
+  color: #52525b;
+  line-height: 1;
+}
+
+.treeToggle:hover {
+  color: #18181b;
+}
+
+.treeToggleSpacer {
+  flex: 0 0 22px;
+  width: 22px;
+}
+
+.treeLabel {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: left;
+  border: none;
+  background: transparent;
+  font: inherit;
+  font-size: 0.86rem;
+  cursor: pointer;
+  padding: 4px 6px;
+  border-radius: 4px;
+  color: #27272a;
+}
+
+.treeLabel:hover {
+  text-decoration: underline;
+}
+
+/* Center: React Flow */
+.flowCanvasInner {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+  background: #fafafa;
+}
+
+.flowCanvasInner .react-flow {
+  width: 100%;
+  height: 100%;
+}
+
+/* Right: palette */
+.palette {
+  overflow: auto;
+  padding: 12px;
+  background: #fafafa;
+}
+
+.paletteRight {
+  border-left: 1px solid #d4d4d8;
+  border-right: none;
+}
+
+.paletteTitle {
+  margin: 0 0 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #71717a;
+}
+
+.paletteHelp {
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  color: #71717a;
+  line-height: 1.35;
+}
+
+.paletteModelNote {
+  margin: 0 0 12px;
+  padding: 8px 10px;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: #3f3f46;
+  background: #fff;
+  border: 1px solid #e4e4e7;
+  border-radius: 8px;
+}
+
+.paletteModelTree {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.paletteSectionTitle {
+  margin: 14px 0 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #52525b;
+}
+
+.palettePanelHelp {
+  margin: 0 0 10px;
+  font-size: 0.74rem;
+  line-height: 1.35;
+  color: #71717a;
+}
+
+.palettePanelGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.paletteChipPanel {
+  font-size: 0.76rem;
+  line-height: 1.25;
+  border-color: #cbd5e1;
+  background: linear-gradient(180deg, #f8fafc, #f1f5f9);
+}
+
+.paletteBranch {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.paletteBranchChildren {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 2px;
+  padding-left: 8px;
+  border-left: 2px solid #d4d4d8;
+}
+
+.paletteChip {
+  padding: 8px 10px;
+  border: 1px solid #d4d4d8;
+  border-radius: 8px;
+  background: #fff;
+  font: inherit;
+  font-size: 0.88rem;
+  text-align: left;
+  cursor: grab;
+  color: #27272a;
+}
+
+.paletteChipTree {
+  width: 100%;
+  max-width: 100%;
+}
+
+.paletteChip:hover {
+  border-color: #a1a1aa;
+  background: #f4f4f5;
+}
+
+.paletteChip:active {
+  cursor: grabbing;
+}
+
+/* DR plans workspace */
+.drWorkspace {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  background: #fafafa;
+}
+
+.drToolbar {
+  flex: 0 0 auto;
+  padding: 10px 16px;
+  border-bottom: 1px solid #d4d4d8;
+  background: #fff;
+}
+
+.drToolbarTitle {
+  margin: 0 0 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #71717a;
+}
+
+.drToolbarMeta {
+  margin: 0 0 10px;
+  font-size: 0.78rem;
+  color: #71717a;
+}
+
+.drToolbarMeta code {
+  font-size: 0.72rem;
+}
+
+.drScope {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  align-items: flex-end;
+}
+
+.drScope label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: #52525b;
+}
+
+.drSelect,
+.drInput {
+  min-width: 180px;
+  padding: 6px 8px;
+  border: 1px solid #d4d4d8;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+.drBtnPrimary {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  background: #27272a;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.drBtnPrimary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.drBtnSecondary {
+  padding: 6px 12px;
+  border: 1px solid #d4d4d8;
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.drBtnDanger {
+  padding: 4px 8px;
+  font-size: 0.78rem;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  background: #fef2f2;
+  color: #b91c1c;
+  cursor: pointer;
+}
+
+.drError {
+  margin: 0 16px;
+  padding: 8px 12px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  border-radius: 6px;
+  color: #991b1b;
+  font-size: 0.88rem;
+}
+
+.drMain {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: row;
+  min-height: 0;
+  gap: 0;
+}
+
+.drPanel {
+  padding: 16px;
+  overflow: auto;
+}
+
+.drPanelList {
+  flex: 0 0 340px;
+  max-width: 42vw;
+  border-right: 1px solid #d4d4d8;
+  background: #fff;
+}
+
+.drPanelEditor {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: #fafafa;
+}
+
+.drPanelFlow {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.drEditorEmpty {
+  padding: 24px 16px;
+}
+
+.drFlowHeader {
+  flex: 0 0 auto;
+  padding: 10px 16px;
+  border-bottom: 1px solid #d4d4d8;
+  background: #fff;
+}
+
+.drFlowTitle {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+}
+
+.drFlowMeta {
+  margin: 0;
+  font-size: 0.82rem;
+  color: #52525b;
+}
+
+.drPanelFlow .flowPane {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.drPaletteHeading {
+  margin: 0 0 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #52525b;
+}
+
+.drPanelHeading {
+  margin: 0 0 10px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #3f3f46;
+}
+
+.drPanelHeading:not(:first-child) {
+  margin-top: 20px;
+}
+
+.drForm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.drForm label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: #52525b;
+}
+
+.drPlanList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.drPlanRow {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  border: 1px solid #e4e4e7;
+  border-radius: 8px;
+  background: #fafafa;
+  overflow: hidden;
+}
+
+.drPlanRowActive {
+  border-color: #a1a1aa;
+  background: #f4f4f5;
+}
+
+.drPlanLoad {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 10px;
+  border: none;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.drPlanLoad:hover {
+  background: #f4f4f5;
+}
+
+.drPlanName {
+  font-weight: 600;
+  color: #18181b;
+}
+
+.drPlanMeta {
+  font-size: 0.78rem;
+  color: #71717a;
+}
+
+.drMuted {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #71717a;
+}
+
+.drDetailHeader h3 {
+  margin: 0 0 6px;
+  font-size: 1.1rem;
+}
+
+.drDetailSub {
+  margin: 0 0 14px;
+  font-size: 0.85rem;
+  color: #52525b;
+}
+
+.drDetailGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .drDetailGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .drPanelList {
+    flex: 1 1 auto;
+    max-width: none;
+    border-right: none;
+    border-bottom: 1px solid #d4d4d8;
+  }
+
+  .drMain {
+    flex-direction: column;
+  }
+}
+
+.drMiniList {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.drPlaceholder {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48px;
+  color: #71717a;
+  font-size: 0.95rem;
+}
+
+/* Upgrade workspace — detail + simulation */
+.upgradeDetail {
+  padding: 4px 4px 8px;
+  overflow: auto;
+  max-height: calc(100vh - 140px);
+}
+
+.upgradeSubhead {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #18181b;
+}
+
+.upgradeTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.upgradeTable th,
+.upgradeTable td {
+  border: 1px solid #e4e4e7;
+  padding: 6px 8px;
+  text-align: left;
+}
+
+.upgradeTable th {
+  background: #fafafa;
+  font-weight: 600;
+}
+
+.upgradeTableDense td {
+  font-size: 0.78rem;
+  vertical-align: top;
+}
+
+.upgradeActions {
+  margin: 16px 0;
+}
+
+.upgradeSim {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #e4e4e7;
+}
+
+.upgradeSimIntro {
+  margin: 0 0 12px;
+}
+
+.upgradeSimRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  margin-bottom: 12px;
+}
+
+.upgradeSimRow label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.8rem;
+  color: #52525b;
+}
+
+.upgradeSimOut {
+  margin-top: 16px;
+}
+
+.upgradeSimSummary {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  margin: 0 0 12px;
+}
+
+.upgradeSimH5 {
+  margin: 12px 0 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #27272a;
+}
+
+.upgradeStatus {
+  font-weight: 600;
+}
+
+.upgradeStatus-completed {
+  color: #15803d;
+}
+
+.upgradeStatus-blocked {
+  color: #a16207;
+}
+
+.upgradeStatus-failed {
+  color: #b91c1c;
+}
+
+.upgradeStatus-skipped {
+  color: #71717a;
+}
+
+.upgradeStatus-ready {
+  color: #2563eb;
+}
+
+/* Upgrade simulation — graphical timeline + pipeline */
+.upgradeGraph {
+  margin: 16px 0 20px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid #e4e4e7;
+  background: linear-gradient(165deg, #fafafa 0%, #fff 45%, #f4f4f5 100%);
+}
+
+.upgradeGraphLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 20px;
+  margin-bottom: 16px;
+  font-size: 0.78rem;
+  color: #52525b;
+}
+
+.upgradeGraphLegend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.upgradeGraphSwatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.upgradeGraphTimelineTitle,
+.upgradeGraphPipelineTitle {
+  margin: 0 0 8px;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #27272a;
+}
+
+.upgradeGraphRuler {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: #71717a;
+  margin-bottom: 6px;
+}
+
+.upgradeGraphTimeline {
+  margin-bottom: 22px;
+}
+
+.upgradeGraphTrack {
+  position: relative;
+  min-height: 52px;
+  border-radius: 8px;
+  background: repeating-linear-gradient(
+    90deg,
+    #f4f4f5 0,
+    #f4f4f5 1px,
+    transparent 1px,
+    transparent 8%
+  );
+  border: 1px solid #e4e4e7;
+  overflow: hidden;
+}
+
+.upgradeGraphMwMarker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: linear-gradient(180deg, #f59e0b, #ea580c);
+  z-index: 2;
+  pointer-events: none;
+  box-shadow: 0 0 0 1px rgba(234, 88, 12, 0.35);
+}
+
+.upgradeGraphSeg {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  min-width: 4px;
+  border-radius: 6px;
+  box-sizing: border-box;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  animation: upgradeGraphSegIn 0.5s ease backwards;
+  z-index: 1;
+  overflow: hidden;
+  display: flex;
+  align-items: stretch;
+}
+
+@keyframes upgradeGraphSegIn {
+  from {
+    opacity: 0;
+    transform: scaleX(0.3);
+    transform-origin: left center;
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+.upgradeGraphSegInner {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 4px 6px;
+  min-width: 0;
+  gap: 2px;
+}
+
+.upgradeGraphSegInner strong {
+  font-size: 0.75rem;
+  color: rgba(0, 0, 0, 0.75);
+}
+
+.upgradeGraphSegName {
+  font-size: 0.62rem;
+  line-height: 1.2;
+  color: rgba(0, 0, 0, 0.65);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.upgradeGraphSeg--completed {
+  background: linear-gradient(180deg, #bbf7d0, #86efac);
+}
+
+.upgradeGraphSeg--failed {
+  background: linear-gradient(180deg, #fecaca, #f87171);
+}
+
+.upgradeGraphSeg--blocked {
+  background: linear-gradient(180deg, #fde68a, #fbbf24);
+}
+
+.upgradeGraphSeg--skipped {
+  background: linear-gradient(180deg, #e4e4e7, #d4d4d8);
+}
+
+.upgradeGraphSeg--ready {
+  background: linear-gradient(180deg, #bfdbfe, #93c5fd);
+}
+
+.upgradeGraphSeg--neutral {
+  background: linear-gradient(180deg, #f4f4f5, #e4e4e7);
+}
+
+.upgradeGraphSwatch.upgradeGraphSeg--completed {
+  background: #86efac;
+}
+.upgradeGraphSwatch.upgradeGraphSeg--failed {
+  background: #f87171;
+}
+.upgradeGraphSwatch.upgradeGraphSeg--blocked {
+  background: #fbbf24;
+}
+.upgradeGraphSwatch.upgradeGraphSeg--skipped {
+  background: #d4d4d8;
+}
+
+.upgradeGraphPipeline {
+  margin-top: 8px;
+}
+
+.upgradeGraphPipeList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  max-width: 520px;
+}
+
+.upgradeGraphPipeItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+}
+
+.upgradeGraphNode {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #e4e4e7;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(24, 24, 27, 0.06);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.upgradeGraphNode:hover {
+  box-shadow: 0 4px 12px rgba(24, 24, 27, 0.08);
+}
+
+.upgradeGraphNodeBadge {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.8rem;
+  background: #f4f4f5;
+  border: 1px solid #e4e4e7;
+}
+
+.upgradeGraphNodeBody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.upgradeGraphNodeTitle {
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: #18181b;
+}
+
+.upgradeGraphNodeMeta {
+  font-size: 0.76rem;
+  color: #71717a;
+}
+
+.upgradeGraphNode--completed .upgradeGraphNodeBadge {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #166534;
+}
+
+.upgradeGraphNode--failed .upgradeGraphNodeBadge {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+.upgradeGraphNode--blocked .upgradeGraphNodeBadge {
+  background: #fef3c7;
+  border-color: #fcd34d;
+  color: #92400e;
+}
+
+.upgradeGraphNode--skipped .upgradeGraphNodeBadge {
+  background: #f4f4f5;
+  color: #52525b;
+}
+
+.upgradeGraphNode--ready .upgradeGraphNodeBadge {
+  background: #dbeafe;
+  border-color: #93c5fd;
+  color: #1e40af;
+}
+
+.upgradeGraphArrow {
+  width: 2px;
+  height: 18px;
+  background: linear-gradient(180deg, #a1a1aa, #d4d4d8);
+  border-radius: 1px;
+}
+
+.upgradeGraphArrow--risk {
+  background: linear-gradient(180deg, #f59e0b, #ea580c);
+}
+
+.upgradeSimDetails {
+  margin-top: 16px;
+}
+
+.upgradeSimDetails summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #3f3f46;
+  margin-bottom: 8px;
+}
+
+.upgradeSimDetails[open] summary {
+  margin-bottom: 10px;
+}
+
+/* Upgrade workspace — topology + simulation canvas */
+.upgradeCanvasSection {
+  margin-bottom: 20px;
+}
+
+.upgradeCanvasIntro {
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.upgradeCanvasRf {
+  height: min(52vh, 520px);
+  min-height: 320px;
+  position: relative;
+  border: 1px solid #e4e4e7;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #fafafa;
+}
+
+.upgradeCanvasRf .react-flow {
+  width: 100%;
+  height: 100%;
+}
+
+.upgradeCanvasLoading {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 2;
+  margin: 0;
+  font-size: 0.8rem;
+  color: #52525b;
+  pointer-events: none;
+}
+
+.upgradeCanvasError {
+  padding: 14px;
+  color: #b91c1c;
+  font-size: 0.88rem;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+}
+
+.upgradeCanvasPlayback {
+  margin-top: 10px;
+}
+
+.upgradeCanvasPlaybackLabel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: #3f3f46;
+  max-width: 480px;
+  margin-top: 12px;
+}
+
+.upgradeStepLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #e4e4e7;
+}
+
+.upgradeStepLegendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  color: #52525b;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.upgradeStepLegendItemActive {
+  background: #eff6ff;
+  color: #1e3a8a;
+  font-weight: 600;
+}
+
+.upgradeStepLegendSwatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  flex-shrink: 0;
+}
+
+.upgradeStepLegendText {
+  white-space: nowrap;
+}
+
+.upgradeReplayBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.upgradeReplayInterval {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: #52525b;
+}
+
+.upgradeReplayInterval .drInput {
+  max-width: 100px;
+}
+
+.upgradeReplayStepNav {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 6px;
+}
+
+.upgradeReplayStepBtn {
+  min-width: 5.5rem;
+}
+
+/* Topology workspace — plan list before canvas */
+.topologySummary {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 20px 24px 40px;
+  background: #f4f4f5;
+}
+
+.topologySummaryHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.topologySummaryTitle {
+  margin: 0 0 6px;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #18181b;
+}
+
+.topologySummarySub {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #52525b;
+  max-width: 52ch;
+}
+
+.topologySummaryActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.topologySummaryBtnGhost {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid #d4d4d8;
+  background: #fff;
+  font: inherit;
+  cursor: pointer;
+  color: #3f3f46;
+}
+
+.topologySummaryBtnGhost:hover {
+  background: #fafafa;
+}
+
+.topologySummaryBtnPrimary {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid #1d4ed8;
+  background: #2563eb;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.topologySummaryBtnPrimary:hover {
+  background: #1d4ed8;
+}
+
+.topologySummaryError {
+  margin-bottom: 16px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #7f1d1d;
+  font-size: 0.9rem;
+}
+
+.topologySummaryErrorHint {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  color: #991b1b;
+}
+
+.topologySummaryError a {
+  color: #1d4ed8;
+}
+
+.topologySummaryTableWrap {
+  border: 1px solid #d4d4d8;
+  border-radius: 10px;
+  background: #fff;
+  overflow: auto;
+}
+
+.topologySummaryTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.topologySummaryTable th,
+.topologySummaryTable td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid #e4e4e7;
+  vertical-align: top;
+}
+
+.topologySummaryTable th {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #71717a;
+  background: #fafafa;
+}
+
+.topologySummaryTable tr:last-child td {
+  border-bottom: none;
+}
+
+.topologySummaryDesc {
+  margin-top: 4px;
+  font-size: 0.82rem;
+  color: #71717a;
+  line-height: 1.35;
+}
+
+.topologySummaryMono {
+  font-family: ui-monospace, monospace;
+  font-size: 0.75rem;
+  word-break: break-all;
+  max-width: 14rem;
+}
+
+.topologySummaryEmpty {
+  text-align: center;
+  color: #71717a;
+  padding: 24px !important;
+}
+
+.topologySummaryLinkBtn {
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: 1px solid #2563eb;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.topologySummaryLinkBtn:hover {
+  background: #dbeafe;
+}
+
+.topologySummaryFoot {
+  margin: 12px 0 0;
+  font-size: 0.85rem;
+  color: #71717a;
+}
+
+.topologyPlanLoadBanner {
+  margin: 0;
+  padding: 8px 12px;
+  border-bottom: 1px solid #d4d4d8;
+  background: #eff6ff;
+  color: #1e3a8a;
+  font-size: 0.88rem;
+}
+
+.topologyPlanLoadBannerError {
+  background: #fef2f2;
+  color: #991b1b;
+}
