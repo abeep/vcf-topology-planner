@@ -19,7 +19,11 @@ import { DrPlansWorkspace } from "./components/DrPlansWorkspace";
 import { UpgradePlansWorkspace } from "./components/UpgradePlansWorkspace";
 import { TopologyPlansSummary } from "./components/TopologyPlansSummary";
 import { TopologyToolbar } from "./components/TopologyToolbar";
+import { TopologyDefinitionPage } from "./pages/TopologyDefinitionPage";
+import { TopologyVisualizationPage } from "./pages/TopologyVisualizationPage";
+import { TopologyListPage } from "./pages/TopologyListPage";
 import { fetchTopologyPlanDetail } from "./lib/api/topologyGraph";
+import { saveTopologyDefinition } from "./lib/api/topologyPlans";
 import { usePersistedBoolean } from "./hooks/usePersistedBoolean";
 import { vsphereEdgeTypes, vsphereNodeTypes } from "./components/vsphere/nodeTypes";
 import { canGroupSelection, groupSelectedVirtualMachines } from "./topology/groupSelection";
@@ -48,6 +52,8 @@ import "reactflow/dist/style.css";
 /** Top menu — wire to real routes or views when you add them */
 const MENU: { id: string; label: string }[] = [
   { id: "topology", label: "Topology" },
+  { id: "topology-list", label: "Saved Topologies" },
+  { id: "topology-def", label: "Define Topology" },
   { id: "dr", label: "DR plans" },
   { id: "jointjs", label: "JointJS (prototype)" },
   { id: "upgrade", label: "Upgrade" },
@@ -1140,6 +1146,10 @@ function FlowCanvas({
           selectionOnDrag={editMode}
           multiSelectionKeyCode={["Meta", "Control"]}
           proOptions={{ hideAttribution: true }}
+          zoomOnScroll={false}
+          preventScrolling={false}
+          zoomOnPinch={true}
+          panOnScroll={false}
         >
           <Background gap={16} />
           <Controls />
@@ -1314,19 +1324,23 @@ function Editor({
 
 export default function App() {
   const [activeMenu, setActiveMenu] = useState("topology");
-  const [topologyScreen, setTopologyScreen] = useState<"summary" | "canvas">("summary");
+  const [topologyScreen, setTopologyScreen] = useState<"summary" | "canvas" | "definition" | "visualization">("summary");
   const [topologyPlanId, setTopologyPlanId] = useState<string | null>(null);
+  const [topologyNodes, setTopologyNodes] = useState<Node[]>([]);
+  const [topologyEdges, setTopologyEdges] = useState<Edge[]>([]);
 
   const hint =
     activeMenu === "topology"
       ? topologyScreen === "summary"
         ? "Select a plan for the canvas, or open a blank canvas"
         : "Left tree = your graph · right palette = canonical model"
-      : activeMenu === "dr"
-        ? "Plans list on the left · tree · canvas · palette (like Topology)"
-        : activeMenu === "upgrade" || activeMenu === "simulation"
-          ? "Create upgrade plan · add steps · run deterministic simulation preview"
-          : "Coming soon";
+      : activeMenu === "topology-def"
+        ? "Define your topology structure and components"
+        : activeMenu === "dr"
+          ? "Plans list on the left · tree · canvas · palette (like Topology)"
+          : activeMenu === "upgrade" || activeMenu === "simulation"
+            ? "Create upgrade plan · add steps · run deterministic simulation preview"
+            : "Coming soon";
 
   return (
     <div className="appRoot">
@@ -1345,6 +1359,8 @@ export default function App() {
                 if (item.id === "topology") {
                   setTopologyScreen("summary");
                   setTopologyPlanId(null);
+                } else if (item.id === "topology-def") {
+                  setTopologyScreen("definition");
                 }
               }}
             >
@@ -1364,6 +1380,20 @@ export default function App() {
                 setTopologyScreen("canvas");
               }}
             />
+          ) : topologyScreen === "visualization" ? (
+            <ReactFlowProvider key={topologyPlanId ?? "blank"}>
+          <TopologyVisualizationPage
+            initialPlanId={topologyPlanId || undefined}
+            nodes={topologyNodes}
+            edges={topologyEdges}
+            onCancel={() => {
+              setTopologyScreen("summary");
+              setTopologyPlanId(null);
+              setTopologyNodes([]);
+              setTopologyEdges([]);
+            }}
+          />
+            </ReactFlowProvider>
           ) : (
             <ReactFlowProvider key={topologyPlanId ?? "blank"}>
               <Editor
@@ -1375,6 +1405,74 @@ export default function App() {
               />
             </ReactFlowProvider>
           )
+        ) : activeMenu === "topology-def" ? (
+          <TopologyDefinitionPage
+            onNext={async (definition) => {
+              // Generate a sample topology from the definition
+              console.log("Definition passed:", definition);
+              
+              // Create simple nodes from definition
+              const nodes: Node[] = [];
+              
+              // Add component nodes
+              definition.components?.forEach((comp: any, idx: number) => {
+                nodes.push({
+                  id: `comp-${comp.id}`,
+                  type: 'vsphereHost',
+                  position: { x: idx * 250, y: 0 },
+                  data: { 
+                    label: comp.name,
+                    apiType: comp.type,
+                  },
+                });
+              });
+              
+              // Add workload domain nodes
+              definition.workloadDomains?.forEach((domain: any, dIdx: number) => {
+                nodes.push({
+                  id: `domain-${domain.id}`,
+                  type: 'vsphereCluster',
+                  position: { x: dIdx * 250, y: 150 },
+                  data: {
+                    label: domain.name,
+                    apiType: 'workload-domain',
+                  },
+                });
+              });
+              
+              setTopologyNodes(nodes);
+              setTopologyEdges([]);
+              setActiveMenu("topology");
+              setTopologyScreen("visualization");
+            }}
+            onSave={async (definition, name) => {
+              try {
+                await saveTopologyDefinition(name, definition);
+                alert(`Topology definition "${name}" saved successfully!`);
+              } catch (err) {
+                throw err instanceof Error ? err : new Error(String(err));
+              }
+            }}
+            onCancel={() => {
+              setActiveMenu("topology");
+              setTopologyScreen("summary");
+            }}
+          />
+        ) : activeMenu === "topology-list" ? (
+          <TopologyListPage
+            onSelect={(plan) => {
+              setTopologyPlanId(plan.id);
+              setActiveMenu("topology");
+              setTopologyScreen("visualization");
+            }}
+            onNew={() => {
+              setActiveMenu("topology-def");
+            }}
+            onCancel={() => {
+              setActiveMenu("topology");
+              setTopologyScreen("summary");
+            }}
+          />
         ) : activeMenu === "dr" ? (
           <DrPlansWorkspace />
         ) : activeMenu === "upgrade" || activeMenu === "simulation" ? (

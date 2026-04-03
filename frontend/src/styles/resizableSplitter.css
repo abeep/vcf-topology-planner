@@ -1,0 +1,75 @@
+/* Resizable Splitter */
+.resizable-splitter-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: height 0.1s ease-out;
+}
+
+.resizable-splitter-content {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+}
+
+.resizable-splitter-handle {
+  flex: 0 0 8px;
+  background: linear-gradient(180deg, #e4e4e7 0%, #e4e4e7 50%, #a1a1a6 50%, #a1a1a6 100%);
+  cursor: ns-resize;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+  -webkit-user-select: none;
+  padding: 0;
+  border: none;
+}
+
+.resizable-splitter-handle:hover {
+  background: linear-gradient(180deg, #d4d4d8 0%, #d4d4d8 50%, #71717a 50%, #71717a 100%);
+}
+
+.resizable-splitter-handle.dragging {
+  background: linear-gradient(180deg, #3b82f6 0%, #3b82f6 50%, #2563eb 50%, #2563eb 100%);
+}
+
+.resizable-splitter-handle-icon {
+  width: 24px;
+  height: 4px;
+  background: rgba(0, 0, 0, 0.2);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.resizable-splitter-handle:hover .resizable-splitter-handle-icon {
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.resizable-splitter-handle.dragging .resizable-splitter-handle-icon {
+  background: rgba(59, 130, 246, 0.6);
+}
+
+/* Tooltip for resize guidance */
+.resizable-splitter-handle::after {
+  content: attr(title);
+  position: absolute;
+  bottom: -28px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1f2937;
+  color: #fff;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  z-index: 10;
+}
+
+.resizable-splitter-handle:hover::after {
+  opacity: 1;
+}

@@ -1,7 +1,7 @@
 import type { Node } from "reactflow";
 
 /** Canvas width for horizontal panel bands (matches reference diagram). */
-export const TOPOLOGY_PANEL_WIDTH = 1320;
+export const TOPOLOGY_PANEL_WIDTH = 1600; // Increased from 1320 to accommodate more spacing
 
 export type TopologyPanelDef = {
   id: string;
@@ -15,20 +15,21 @@ export type TopologyPanelDef = {
 /**
  * Six stacked horizontal panels (layer bands) for the VMware-style topology canvas.
  * Auto-layout places nodes vertically within the band that matches their logical layer.
+ * Panels are organized semantically from top to bottom.
  */
 export const TOPOLOGY_PANELS: TopologyPanelDef[] = [
-  { id: "vsp-band-vm", label: "Running virtual machines", y: 0, height: 168, layer: 0 },
-  { id: "vsp-band-net", label: "Virtual networking & storage", y: 178, height: 188, layer: 1 },
+  { id: "vsp-band-vm", label: "Running virtual machines", y: 0, height: 180, layer: 0 },
+  { id: "vsp-band-net", label: "Virtual networking & storage", y: 200, height: 200, layer: 1 },
   {
     id: "vsp-band-cluster",
     label: "vSphere cluster (HA / DRS / resource pools)",
-    y: 376,
-    height: 178,
+    y: 420,
+    height: 190,
     layer: 2,
   },
-  { id: "vsp-band-vc", label: "vCenter Server management", y: 564, height: 168, layer: 3 },
-  { id: "vsp-band-esxi", label: "Hypervisor (ESXi)", y: 742, height: 168, layer: 4 },
-  { id: "vsp-band-phys", label: "Physical infrastructure", y: 920, height: 150, layer: 5 },
+  { id: "vsp-band-vc", label: "vCenter Server management", y: 630, height: 180, layer: 3 },
+  { id: "vsp-band-esxi", label: "Hypervisor (ESXi)", y: 830, height: 180, layer: 4 },
+  { id: "vsp-band-phys", label: "Physical infrastructure", y: 1030, height: 170, layer: 5 },
 ];
 
 export function topologyPanelByLayer(layer: number): TopologyPanelDef | undefined {
@@ -76,7 +77,7 @@ export function buildLayerBandNode(def: TopologyPanelDef, idOverride?: string): 
       label: def.label,
       excludeFromTree: true,
       variant: "default",
-      metadata: { bandHeight: def.height, panelId: def.id },
+      metadata: { bandHeight: def.height, panelId: def.id, bandLayer: def.layer },
     },
   };
 }

@@ -1,0 +1,129 @@
+/* Group Container Node */
+.gcn-container {
+  background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+  border: 2px solid #0284c7;
+  border-radius: 8px;
+  padding: 12px;
+  min-width: 180px;
+  box-shadow: 0 2px 8px rgba(2, 132, 199, 0.15);
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gcn-container.gcn-selected {
+  box-shadow: 0 0 0 2px #0284c7, 0 4px 12px rgba(2, 132, 199, 0.25);
+  border-color: #0369a1;
+}
+
+.gcn-container.gcn-expanded {
+  min-height: 280px;
+}
+
+.gcn-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.gcn-toggle-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: #0284c7;
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.gcn-toggle-btn:hover {
+  color: #0369a1;
+  transform: scale(1.1);
+}
+
+.gcn-title {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  flex: 1;
+}
+
+.gcn-label {
+  font-weight: 600;
+  color: #0369a1;
+  font-size: 0.95rem;
+}
+
+.gcn-count {
+  font-size: 0.85rem;
+  color: #0284c7;
+  font-weight: 500;
+}
+
+.gcn-members {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: rgba(255, 255, 255, 0.7);
+  border-radius: 4px;
+  border: 1px dashed #0284c7;
+  animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+    max-height: 0;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    max-height: 200px;
+  }
+}
+
+.gcn-members-placeholder {
+  text-align: center;
+  padding: 12px;
+  color: #0284c7;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.gcn-members-list-stub {
+  margin-top: 6px;
+  font-size: 0.75rem;
+  color: #0284c7;
+  font-style: italic;
+  opacity: 0.8;
+}
+
+/* Handle styling */
+.react-flow__handle {
+  width: 8px;
+  height: 8px;
+  background: #0284c7;
+  border: 2px solid #ffffff;
+}
+
+.react-flow__handle-top {
+  top: -4px;
+}
+
+.react-flow__handle-bottom {
+  bottom: -4px;
+}
+
+.gcn-container.gcn-selected .react-flow__handle {
+  background: #0369a1;
+}

@@ -67,78 +67,254 @@ function externalIdsForTopologySteps(detail: Awaited<ReturnType<typeof fetchTopo
 
 async function seedSampleSteps(planId: string, topologyPlanId: string): Promise<void> {
   const detail = await fetchTopologyPlanDetail(topologyPlanId);
-  const targets = externalIdsForTopologySteps(detail);
-  const vcenterId = detail.nodes.find((n) => n.type === "vcenter")?.external_id ?? null;
+  
+  // Detect all component types from topology nodes
+  const componentTypes = new Set<string>();
+  const nodesByType = new Map<string, typeof detail.nodes[0]>();
+  
+  for (const node of detail.nodes) {
+    if (['vcenter', 'nsx-manager', 'sddc-manager', 'host', 'esxi-host', 'vcf-operations', 'license-server', 'nsx-edge'].includes(node.type)) {
+      componentTypes.add(node.type);
+      if (!nodesByType.has(node.type)) {
+        nodesByType.set(node.type, node);
+      }
+    }
+  }
 
-  const vc = await createUpgradePlanComponent(planId, {
-    component_type: "vcenter",
-    component_name: "vCenter Server",
-    current_version: "8.0.0",
-    target_version: "8.0.2",
-    sequence_order: 1,
-    topology_node_external_id: vcenterId,
+  // Create upgrade plan components for each detected type
+  const components: Record<string, string> = {};
+  const componentMetadata = {
+    'vcenter': { name: 'vCenter Server', version: '8.0.0' },
+    'nsx-manager': { name: 'NSX Manager', version: '4.1.0' },
+    'sddc-manager': { name: 'SDDC Manager', version: '5.1.0' },
+    'host': { name: 'ESXi Host', version: '8.0.0' },
+    'esxi-host': { name: 'ESXi Host', version: '8.0.0' },
+    'vcf-operations': { name: 'VCF Operations Manager', version: '5.1.0' },
+    'license-server': { name: 'License Server', version: '2.0.0' },
+    'nsx-edge': { name: 'NSX Edge', version: '4.1.0' },
+  };
+
+  for (const type of componentTypes) {
+    const node = nodesByType.get(type);
+    const meta = componentMetadata[type as keyof typeof componentMetadata];
+    if (!node || !meta) continue;
+
+    const comp = await createUpgradePlanComponent(planId, {
+      component_type: type,
+      component_name: meta.name,
+      current_version: meta.version,
+      target_version: meta.version, // Would be incremented in real scenario
+      sequence_order: Array.from(componentTypes).indexOf(type) + 1,
+      topology_node_external_id: node.external_id,
+    });
+    components[type] = comp.id;
+  }
+
+  // Generate comprehensive steps for all components
+  let sequenceOrder = 1;
+  const steps: Omit<Parameters<typeof createUpgradePlanStep>[1], "metadata">[] = [];
+  const targets = externalIdsForTopologySteps(detail);
+
+  // Pre-checks
+  steps.push({
+    external_id: "step-precheck",
+    step_name: "Pre-checks",
+    step_type: "precheck",
+    sequence_order: sequenceOrder++,
+    instructions: "Run comprehensive health checks for all components.",
+    target_node_ids: targets[0] ?? [],
+    prerequisite_step_ids: [],
+    manual_approval_required: false,
+    estimated_duration_minutes: 15,
   });
 
-  const steps: Omit<Parameters<typeof createUpgradePlanStep>[1], "metadata">[] = [
-    {
-      external_id: "step-precheck",
-      step_name: "Pre-checks",
-      step_type: "precheck",
-      sequence_order: 1,
-      instructions: "Run cluster health and interoperability checks.",
-      target_node_ids: targets[0] ?? [],
-      prerequisite_step_ids: [],
-      manual_approval_required: false,
-      estimated_duration_minutes: 15,
-    },
-    {
-      external_id: "step-backup",
+  // Backup steps for each component
+  if (components.vcenter) {
+    steps.push({
+      external_id: "step-backup-vcenter",
       step_name: "Backup vCenter",
       step_type: "backup",
-      sequence_order: 2,
+      sequence_order: sequenceOrder++,
       instructions: "Snapshot and backup vCenter configuration and database.",
+      component_id: components.vcenter,
       target_node_ids: targets[1] ?? [],
       prerequisite_step_ids: ["step-precheck"],
       manual_approval_required: false,
       estimated_duration_minutes: 30,
-    },
-    {
+    });
+  }
+
+  if (components['nsx-manager']) {
+    steps.push({
+      external_id: "step-backup-nsx",
+      step_name: "Backup NSX Manager",
+      step_type: "backup",
+      sequence_order: sequenceOrder++,
+      instructions: "Backup NSX Manager configuration and database.",
+      component_id: components['nsx-manager'],
+      target_node_ids: [],
+      prerequisite_step_ids: ["step-precheck"],
+      manual_approval_required: false,
+      estimated_duration_minutes: 20,
+    });
+  }
+
+  if (components['sddc-manager']) {
+    steps.push({
+      external_id: "step-backup-sddc",
+      step_name: "Backup SDDC Manager",
+      step_type: "backup",
+      sequence_order: sequenceOrder++,
+      instructions: "Backup SDDC Manager configuration and database.",
+      component_id: components['sddc-manager'],
+      target_node_ids: [],
+      prerequisite_step_ids: ["step-precheck"],
+      manual_approval_required: false,
+      estimated_duration_minutes: 20,
+    });
+  }
+
+  // Upgrade steps for each component
+  if (components.vcenter) {
+    steps.push({
       external_id: "step-upgrade-vcenter",
       step_name: "Upgrade vCenter",
       step_type: "upgrade",
-      sequence_order: 3,
+      sequence_order: sequenceOrder++,
       instructions: "Apply the vCenter upgrade bundle.",
-      component_id: vc.id,
+      component_id: components.vcenter,
       target_node_ids: targets[2] ?? [],
-      prerequisite_step_ids: ["step-backup"],
+      prerequisite_step_ids: ["step-backup-vcenter"],
       manual_approval_required: false,
       estimated_duration_minutes: 45,
-      rollback_instructions: "Restore from backup snapshot and re-run validation.",
-    },
-    {
-      external_id: "step-validate",
-      step_name: "Validate",
-      step_type: "validate",
-      sequence_order: 4,
-      instructions: "Verify APIs, services, and integrations.",
-      target_node_ids: targets[3] ?? [],
+      rollback_instructions: "Restore from backup snapshot.",
+    });
+  }
+
+  if (components['nsx-manager']) {
+    steps.push({
+      external_id: "step-upgrade-nsx",
+      step_name: "Upgrade NSX Manager",
+      step_type: "upgrade",
+      sequence_order: sequenceOrder++,
+      instructions: "Apply the NSX Manager upgrade bundle.",
+      component_id: components['nsx-manager'],
+      target_node_ids: [],
+      prerequisite_step_ids: ["step-backup-nsx"],
+      manual_approval_required: false,
+      estimated_duration_minutes: 40,
+      rollback_instructions: "Restore from backup snapshot.",
+    });
+  }
+
+  if (components['sddc-manager']) {
+    steps.push({
+      external_id: "step-upgrade-sddc",
+      step_name: "Upgrade SDDC Manager",
+      step_type: "upgrade",
+      sequence_order: sequenceOrder++,
+      instructions: "Apply the SDDC Manager upgrade bundle.",
+      component_id: components['sddc-manager'],
+      target_node_ids: [],
+      prerequisite_step_ids: ["step-backup-sddc"],
+      manual_approval_required: false,
+      estimated_duration_minutes: 40,
+      rollback_instructions: "Restore from backup snapshot.",
+    });
+  }
+
+  if (components['host'] || components['esxi-host']) {
+    const hostCompId = components['host'] || components['esxi-host'];
+    steps.push({
+      external_id: "step-upgrade-hosts",
+      step_name: "Upgrade ESXi Hosts",
+      step_type: "upgrade",
+      sequence_order: sequenceOrder++,
+      instructions: "Apply ESXi host upgrades sequentially.",
+      component_id: hostCompId,
+      target_node_ids: [],
       prerequisite_step_ids: ["step-upgrade-vcenter"],
+      manual_approval_required: true,
+      estimated_duration_minutes: 60,
+      rollback_instructions: "Re-apply previous version if needed.",
+    });
+  }
+
+  if (components['vcf-operations']) {
+    steps.push({
+      external_id: "step-upgrade-vcf-ops",
+      step_name: "Upgrade VCF Operations",
+      step_type: "upgrade",
+      sequence_order: sequenceOrder++,
+      instructions: "Apply VCF Operations Manager upgrade.",
+      component_id: components['vcf-operations'],
+      target_node_ids: [],
+      prerequisite_step_ids: ["step-precheck"],
+      manual_approval_required: false,
+      estimated_duration_minutes: 30,
+      rollback_instructions: "Restore from backup snapshot.",
+    });
+  }
+
+  if (components['license-server']) {
+    steps.push({
+      external_id: "step-upgrade-license",
+      step_name: "Upgrade License Server",
+      step_type: "upgrade",
+      sequence_order: sequenceOrder++,
+      instructions: "Apply License Server upgrade.",
+      component_id: components['license-server'],
+      target_node_ids: [],
+      prerequisite_step_ids: ["step-precheck"],
       manual_approval_required: false,
       estimated_duration_minutes: 15,
-    },
-    {
-      external_id: "step-postcheck",
-      step_name: "Post-checks",
-      step_type: "postcheck",
-      sequence_order: 5,
-      instructions: "Confirm management plane and workload health.",
-      target_node_ids: targets[4] ?? [],
-      prerequisite_step_ids: ["step-validate"],
-      manual_approval_required: false,
-      estimated_duration_minutes: 10,
-    },
-  ];
+      rollback_instructions: "Restore from backup snapshot.",
+    });
+  }
 
+  if (components['nsx-edge']) {
+    steps.push({
+      external_id: "step-upgrade-nsx-edge",
+      step_name: "Upgrade NSX Edge",
+      step_type: "upgrade",
+      sequence_order: sequenceOrder++,
+      instructions: "Apply NSX Edge upgrade.",
+      component_id: components['nsx-edge'],
+      target_node_ids: [],
+      prerequisite_step_ids: ["step-upgrade-nsx"],
+      manual_approval_required: false,
+      estimated_duration_minutes: 25,
+      rollback_instructions: "Restore from backup snapshot.",
+    });
+  }
+
+  // Validation
+  steps.push({
+    external_id: "step-validate",
+    step_name: "Validate",
+    step_type: "validate",
+    sequence_order: sequenceOrder++,
+    instructions: "Verify all APIs, services, and integrations are working.",
+    target_node_ids: targets[3] ?? [],
+    prerequisite_step_ids: steps.filter(s => s.step_type === 'upgrade').map(s => s.external_id),
+    manual_approval_required: false,
+    estimated_duration_minutes: 20,
+  });
+
+  // Post-checks
+  steps.push({
+    external_id: "step-postcheck",
+    step_name: "Post-checks",
+    step_type: "postcheck",
+    sequence_order: sequenceOrder++,
+    instructions: "Confirm management plane and workload health for all components.",
+    target_node_ids: targets[4] ?? [],
+    prerequisite_step_ids: ["step-validate"],
+    manual_approval_required: false,
+    estimated_duration_minutes: 15,
+  });
+
+  // Create all steps
   for (const s of steps) {
     await createUpgradePlanStep(planId, s);
   }
@@ -179,6 +355,9 @@ export function UpgradePlansWorkspace() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [sidePanelCollapsed, setSidePanelCollapsed] = useState(false);
+  const [scopePanelCollapsed, setScopePanelCollapsed] = useState(false);
+  const [floatingControlsOpen, setFloatingControlsOpen] = useState(false);
 
   const scopeReady = Boolean(customerId && siteId && tenantId);
 
@@ -383,7 +562,7 @@ export function UpgradePlansWorkspace() {
       return;
     }
     if (!loaded.steps.length) {
-      setError("Add steps first (use “Generate sample steps”).");
+      setError("Add steps first (use “Generate upgrade steps”).");
       return;
     }
     setError(null);
@@ -422,48 +601,74 @@ export function UpgradePlansWorkspace() {
   return (
     <div className="drWorkspace">
       <div className="drToolbar">
-        <p className="drToolbarTitle">Upgrade plans</p>
-        <p className="drToolbarMeta">
-          API: <code>{apiBaseUrl}</code>
-        </p>
-        <div className="drScope">
-          <label>
-            Customer
-            <select value={customerId} onChange={(e) => setCustomerId(e.target.value)} className="drSelect">
-              <option value="">—</option>
-              {customers.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Site
-            <select value={siteId} onChange={(e) => setSiteId(e.target.value)} className="drSelect">
-              <option value="">—</option>
-              {sitesForCustomer.map((s) => (
-                <option key={s.id} value={s.id}>
-                  {s.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Tenant
-            <select value={tenantId} onChange={(e) => setTenantId(e.target.value)} className="drSelect">
-              <option value="">—</option>
-              {tenantsForScope.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button type="button" className="drBtnSecondary" onClick={() => void refreshPlans()} disabled={loading}>
-            Refresh
-          </button>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "16px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px", flex: 1 }}>
+            <button
+              type="button"
+              className="drBtnSecondary"
+              onClick={() => setScopePanelCollapsed(!scopePanelCollapsed)}
+              title={scopePanelCollapsed ? "Show scope selector" : "Hide scope selector"}
+              style={{ padding: "6px 10px", fontSize: "0.8rem", minWidth: "auto" }}
+            >
+              {scopePanelCollapsed ? "⚙️" : "⚙️ Scope"}
+            </button>
+            {!scopePanelCollapsed && (
+              <div style={{ display: "flex", gap: "12px", alignItems: "flex-end", flex: 1 }}>
+                <label style={{ display: "flex", flexDirection: "column", gap: "2px", fontSize: "0.75rem", color: "#3f3f46" }}>
+                  <span style={{ fontWeight: 500 }}>👤 Customer</span>
+                  <select value={customerId} onChange={(e) => setCustomerId(e.target.value)} className="drSelect" style={{ fontSize: "0.85rem", padding: "4px 6px" }}>
+                    <option value="">Select customer</option>
+                    {customers.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label style={{ display: "flex", flexDirection: "column", gap: "2px", fontSize: "0.75rem", color: "#3f3f46" }}>
+                  <span style={{ fontWeight: 500 }}>📍 Site</span>
+                  <select value={siteId} onChange={(e) => setSiteId(e.target.value)} className="drSelect" style={{ fontSize: "0.85rem", padding: "4px 6px" }}>
+                    <option value="">Select site</option>
+                    {sitesForCustomer.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label style={{ display: "flex", flexDirection: "column", gap: "2px", fontSize: "0.75rem", color: "#3f3f46" }}>
+                  <span style={{ fontWeight: 500 }}>🏢 Tenant</span>
+                  <select value={tenantId} onChange={(e) => setTenantId(e.target.value)} className="drSelect" style={{ fontSize: "0.85rem", padding: "4px 6px" }}>
+                    <option value="">Select tenant</option>
+                    {tenantsForScope.map((t) => (
+                      <option key={t.id} value={t.id}>
+                        {t.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            )}
+          </div>
+          <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <p className="drToolbarTitle" style={{ margin: 0, marginRight: "8px" }}>Upgrade plans</p>
+            <button
+              type="button"
+              className="drBtnSecondary"
+              onClick={() => void refreshPlans()}
+              disabled={loading}
+              title="Refresh plans for current scope"
+              style={{ padding: "6px 10px", fontSize: "0.8rem", whiteSpace: "nowrap" }}
+            >
+              {loading ? "Refreshing…" : "🔄"}
+            </button>
+          </div>
         </div>
+        {!scopePanelCollapsed && (
+          <p className="drToolbarMeta" style={{ marginTop: "8px" }}>
+            API: <code>{apiBaseUrl}</code>
+          </p>
+        )}
       </div>
 
       {error ? (
@@ -473,8 +678,23 @@ export function UpgradePlansWorkspace() {
       ) : null}
 
       <div className="drMain">
-        <section className="drPanel drPanelList">
-          <h2 className="drPanelHeading">Create plan</h2>
+        <section className="drPanel drPanelList" style={{ flex: sidePanelCollapsed ? "0 0 auto" : "1 1 auto", maxWidth: sidePanelCollapsed ? "32px" : undefined, overflow: sidePanelCollapsed ? "hidden" : "auto", transition: "all 0.3s ease-in-out" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "12px" }}>
+            <h2 className="drPanelHeading" style={{ margin: 0, minWidth: sidePanelCollapsed ? "0" : "auto" }}>
+              {!sidePanelCollapsed && "Create plan"}
+            </h2>
+            <button
+              type="button"
+              className="drBtnSecondary"
+              onClick={() => setSidePanelCollapsed(!sidePanelCollapsed)}
+              title={sidePanelCollapsed ? "Expand" : "Collapse"}
+              style={{ padding: "4px 8px", fontSize: "0.75rem", whiteSpace: "nowrap", flexShrink: 0 }}
+            >
+              {sidePanelCollapsed ? "▶" : "◀"}
+            </button>
+          </div>
+          {!sidePanelCollapsed && (
+            <>
           <form className="drForm" onSubmit={handleCreate}>
             <label>
               Name
@@ -553,6 +773,8 @@ export function UpgradePlansWorkspace() {
               ))}
             </ul>
           )}
+            </>
+          )}
         </section>
 
         <section className="drPanel drPanelEditor" aria-label="Upgrade plan detail">
@@ -562,13 +784,68 @@ export function UpgradePlansWorkspace() {
             </div>
           ) : (
             <div className="upgradeDetail">
-              <header className="drDetailHeader">
-                <h3>{loaded.name}</h3>
-                <p className="drDetailSub">
+              <header className="drDetailHeader" style={{ paddingBottom: "4px", marginBottom: "6px" }}>
+                <h3 style={{ margin: "0 0 2px 0", fontSize: "1.1rem" }}>{loaded.name}</h3>
+                <p className="drDetailSub" style={{ margin: "0", fontSize: "0.8rem", lineHeight: "1.4" }}>
                   {loaded.description || "No description"} · VCF {loaded.source_vcf_version} → {loaded.target_vcf_version} ·
                   Topology <code>{loaded.topology_plan_id.slice(0, 8)}…</code> · v{loaded.version} · {loaded.status}
                 </p>
               </header>
+
+              {/* SIMULATION SECTION - RIGHT BELOW HEADER */}
+              <div className="upgradeSim" style={{ marginBottom: "8px", padding: "6px 10px", backgroundColor: "#f0f9ff", borderRadius: "4px", border: "1px solid #bfdbfe" }}>
+                <div className="upgradeSimRow" style={{ gap: "10px", margin: 0 }}>
+                  <label style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                    <span style={{ fontSize: "0.7rem", fontWeight: 600, color: "#52525b" }}>Scenario</span>
+                    <select className="drSelect" value={scenario} onChange={(e) => setScenario(e.target.value as UpgradeSimulationScenarioType)} style={{ fontSize: "0.8rem", padding: "4px 6px" }}>
+                      {SCENARIOS.map((s) => (
+                        <option key={s.value} value={s.value}>
+                          {s.label}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  {scenario === "midway-failure" ? (
+                    <label style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                      <span style={{ fontSize: "0.7rem", fontWeight: 600, color: "#52525b" }}>Fail at step</span>
+                      <input
+                        className="drInput"
+                        value={failStepExternalId}
+                        onChange={(e) => setFailStepExternalId(e.target.value)}
+                        placeholder="step-id"
+                        style={{ fontSize: "0.8rem", padding: "4px 6px" }}
+                      />
+                    </label>
+                  ) : null}
+                  {scenario === "maintenance-window-overrun" ? (
+                    <label style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                      <span style={{ fontSize: "0.7rem", fontWeight: 600, color: "#52525b" }}>Window (hrs)</span>
+                      <input
+                        className="drInput"
+                        type="number"
+                        min={1}
+                        value={mwHours}
+                        onChange={(e) => setMwHours(e.target.value)}
+                        style={{ fontSize: "0.8rem", padding: "4px 6px" }}
+                      />
+                    </label>
+                  ) : null}
+                  <button type="button" className="drBtnPrimary" onClick={() => void runSimulation()} disabled={simLoading || loading} style={{ alignSelf: "flex-end", padding: "5px 10px", fontSize: "0.8rem" }}>
+                    {simLoading ? "Running…" : "▶ Run"}
+                  </button>
+                  {simResult && (
+                    <button
+                      type="button"
+                      className="drBtnSecondary"
+                      onClick={() => setFloatingControlsOpen(!floatingControlsOpen)}
+                      title="Open floating replay controls"
+                      style={{ alignSelf: "flex-end", padding: "5px 8px", fontSize: "0.75rem" }}
+                    >
+                      {floatingControlsOpen ? "✕ Close" : "🎮 Controls"}
+                    </button>
+                  )}
+                </div>
+              </div>
 
               <div className="upgradeCanvasSection">
                 <h4 className="upgradeSubhead">Topology canvas</h4>
@@ -579,6 +856,8 @@ export function UpgradePlansWorkspace() {
                   active step’s target nodes use that step’s color, other nodes are dimmed.{" "}
                   <strong>Overview</strong> shows impact severity on all nodes at once.
                 </p>
+                
+                {/* CANVAS AREA */}
                 <UpgradeSimulationCanvas
                   topologyPlanId={loaded.topology_plan_id}
                   upgradeComponents={loaded.components}
@@ -586,8 +865,10 @@ export function UpgradePlansWorkspace() {
                   simResult={simResult}
                   playbackIndex={canvasPlaybackIndex}
                 />
+
+                {/* LEGENDS AND REPLAY CONTROLS BELOW CANVAS */}
                 {simResult ? (
-                  <div className="upgradeCanvasPlayback">
+                  <div className="upgradeCanvasPlaybackTop">
                     <div className="upgradeStepLegend" aria-label="Step colors">
                       {simResult.step_results.map((r, i) => (
                         <span
@@ -711,7 +992,7 @@ export function UpgradePlansWorkspace() {
                 <div>
                   <h4 className="upgradeSubhead">Components</h4>
                   {!loaded.components.length ? (
-                    <p className="drMuted">None yet. Generate sample steps to add a vCenter component.</p>
+                    <p className="drMuted">None yet. Generate upgrade steps to detect all components from the topology.</p>
                   ) : (
                     <table className="upgradeTable">
                       <thead>
@@ -772,48 +1053,14 @@ export function UpgradePlansWorkspace() {
                   className="drBtnSecondary"
                   onClick={() => void handleSeedSteps()}
                   disabled={loading || loaded.steps.length > 0}
-                  title={loaded.steps.length > 0 ? "Sample steps can only be added to an empty plan" : undefined}
+                  title={loaded.steps.length > 0 ? "Steps already exist for this plan" : "Generate steps for all components in topology"}
                 >
-                  Generate sample steps
+                  Generate upgrade steps
                 </button>
               </div>
 
               <div className="upgradeSim">
-                <h4 className="upgradeSubhead">Simulation</h4>
-                <p className="drMuted upgradeSimIntro">
-                  Deterministic preview from the backend: step outcomes, timeline offsets, blockers, and maintenance window
-                  checks.
-                </p>
-                <div className="upgradeSimRow">
-                  <label>
-                    Scenario
-                    <select
-                      className="drSelect"
-                      value={scenario}
-                      onChange={(e) => setScenario(e.target.value as UpgradeSimulationScenarioType)}
-                    >
-                      {SCENARIOS.map((o) => (
-                        <option key={o.value} value={o.value}>
-                          {o.label}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  {scenario === "midway-failure" ? (
-                    <label>
-                      Fail at step (external id)
-                      <input
-                        className="drInput"
-                        value={failStepExternalId}
-                        onChange={(e) => setFailStepExternalId(e.target.value)}
-                        placeholder="step-upgrade-vcenter"
-                      />
-                    </label>
-                  ) : null}
-                </div>
-                <button type="button" className="drBtnPrimary" onClick={() => void runSimulation()} disabled={simLoading || loading}>
-                  {simLoading ? "Running…" : "Run simulation"}
-                </button>
+                <h4 className="upgradeSubhead">Simulation Results</h4>
 
                 {simResult ? (
                   <div className="upgradeSimOut">
@@ -889,8 +1136,118 @@ export function UpgradePlansWorkspace() {
                       </>
                     ) : null}
                   </div>
-                ) : null}
+                ) : (
+                  <p className="drMuted" style={{ padding: "12px", backgroundColor: "#f9fafb", borderRadius: "6px" }}>
+                    No simulation results yet. Configure scenario above and click "Run simulation" to see results here.
+                  </p>
+                )}
               </div>
+
+              {/* FLOATING REPLAY CONTROLS */}
+              {floatingControlsOpen && simResult && (
+                <div className="floatingControlsPanel">
+                  <div className="floatingControlsHeader">
+                    <h4 style={{ margin: 0, fontSize: "0.85rem", fontWeight: 600 }}>🎮 Replay Controls</h4>
+                    <button
+                      type="button"
+                      className="drBtnSecondary"
+                      onClick={() => setFloatingControlsOpen(false)}
+                      style={{ padding: "2px 6px", fontSize: "0.7rem", minWidth: "auto" }}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                  <div className="floatingControlsContent">
+                    <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", marginBottom: "8px" }}>
+                      <button
+                        type="button"
+                        className="drBtnPrimary"
+                        disabled={replayPlaying}
+                        onClick={() => {
+                          setReplayPlaying(true);
+                          setCanvasPlaybackIndex(0);
+                        }}
+                        style={{ padding: "4px 8px", fontSize: "0.75rem", flex: "1 1 auto" }}
+                      >
+                        ⏯️ Play
+                      </button>
+                      <button
+                        type="button"
+                        className="drBtnSecondary"
+                        disabled={!replayPlaying}
+                        onClick={() => setReplayPlaying(false)}
+                        style={{ padding: "4px 8px", fontSize: "0.75rem", flex: "1 1 auto" }}
+                      >
+                        ⏸️ Pause
+                      </button>
+                      <button
+                        type="button"
+                        className="drBtnSecondary"
+                        onClick={() => {
+                          setReplayPlaying(false);
+                          setCanvasPlaybackIndex(null);
+                        }}
+                        style={{ padding: "4px 8px", fontSize: "0.75rem", flex: "1 1 auto" }}
+                      >
+                        👁️ Overview
+                      </button>
+                    </div>
+                    <div style={{ display: "flex", gap: "4px", marginBottom: "8px" }}>
+                      <button
+                        type="button"
+                        className="drBtnSecondary"
+                        disabled={replayStepCount === 0}
+                        onClick={stepReplayBack}
+                        style={{ padding: "4px 8px", fontSize: "0.75rem", flex: 1 }}
+                      >
+                        ← Back
+                      </button>
+                      <button
+                        type="button"
+                        className="drBtnSecondary"
+                        disabled={
+                          replayStepCount === 0 ||
+                          (canvasPlaybackIndex !== null && canvasPlaybackIndex >= replayStepCount - 1)
+                        }
+                        onClick={stepReplayForward}
+                        style={{ padding: "4px 8px", fontSize: "0.75rem", flex: 1 }}
+                      >
+                        Forward →
+                      </button>
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "column", gap: "6px", fontSize: "0.75rem" }}>
+                      <label style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                        <span style={{ fontWeight: 500, color: "#52525b" }}>Step duration (ms)</span>
+                        <input
+                          type="number"
+                          className="drInput"
+                          min={400}
+                          max={20000}
+                          step={100}
+                          value={replayMs}
+                          onChange={(e) => setReplayMs(Number(e.target.value) || 1800)}
+                          disabled={replayPlaying}
+                          style={{ padding: "4px 6px", fontSize: "0.75rem" }}
+                        />
+                      </label>
+                      <label style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+                        <span style={{ fontWeight: 500, color: "#52525b" }}>Pause after (ms)</span>
+                        <input
+                          type="number"
+                          className="drInput"
+                          min={0}
+                          max={60000}
+                          step={100}
+                          value={replayPauseMs}
+                          onChange={(e) => setReplayPauseMs(Math.max(0, Number(e.target.value) || 0))}
+                          disabled={replayPlaying}
+                          style={{ padding: "4px 6px", fontSize: "0.75rem" }}
+                        />
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </section>

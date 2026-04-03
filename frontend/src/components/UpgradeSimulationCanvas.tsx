@@ -22,6 +22,8 @@ import {
 import { fetchTopologyPlanDetail } from "../lib/api/topologyGraph";
 import { layoutWithElk, resolveNodeOverlaps } from "../topology/layout/elkLayout";
 import { topologyPlanDetailToFlow } from "../vsphere/topologyPlanImport";
+import { FloatingComponentVisibilityPanel } from "./FloatingComponentVisibilityPanel";
+import { useFilterStore } from "../stores/filterStore";
 
 function groupImpactsByNode(impacts: SimulationImpact[]): Map<string, SimulationImpact[]> {
   const m = new Map<string, SimulationImpact[]>();
@@ -220,12 +222,31 @@ function FlowCanvasInner({
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [topologyVersion, setTopologyVersion] = useState(0);
+  const [originalNodes, setOriginalNodes] = useState<Node[]>([]);
+  const [originalEdges, setOriginalEdges] = useState<Edge[]>([]);
   const { fitView } = useReactFlow();
+
+  // Filter store hooks
+  const {
+    setPlanId,
+    visibleComponentTypes,
+    visibleEdgeTypes,
+    searchTerm,
+    setHighlightedNodeIds,
+  } = useFilterStore();
+
+  useEffect(() => {
+    if (topologyPlanId) {
+      setPlanId(topologyPlanId);
+    }
+  }, [topologyPlanId, setPlanId]);
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
     setLoadError(null);
+    setPlanId(topologyPlanId);
+    
     (async () => {
       try {
         const detail = await fetchTopologyPlanDetail(topologyPlanId);
@@ -240,6 +261,8 @@ function FlowCanvasInner({
           n = resolveNodeOverlaps(n);
         }
         if (cancelled) return;
+        setOriginalNodes(n);
+        setOriginalEdges(e);
         setNodes(n);
         setEdges(e);
         setTopologyVersion((v) => v + 1);
@@ -252,7 +275,7 @@ function FlowCanvasInner({
     return () => {
       cancelled = true;
     };
-  }, [topologyPlanId, setNodes, setEdges]);
+  }, [topologyPlanId, setNodes, setEdges, setPlanId]);
 
   useEffect(() => {
     setNodes((prev) => {
@@ -268,13 +291,106 @@ function FlowCanvasInner({
     setNodes,
   ]);
 
+  // Apply component filters
   useEffect(() => {
-    if (!nodes.length || loading) return;
+    if (!originalNodes.length) return;
+
+    const visibleNodeIds = new Set<string>();
+    const matchedSearchNodeIds = new Set<string>();
+
+    // Apply component type filtering and search
+    const filteredNodes = originalNodes.map((node) => {
+      // Panel nodes (layerBand) should always be visible
+      if (node.type === "layerBand") {
+        return node;
+      }
+
+      const componentType = String((node.data as { apiType?: string })?.apiType || node.type);
+      const isVisible = visibleComponentTypes.has(componentType);
+
+      // Check if node matches search term
+      const nodeLabel = (node.data as { label?: string })?.label || node.id;
+      const matchesSearch = !searchTerm || nodeLabel.toLowerCase().includes(searchTerm.toLowerCase());
+
+      if (isVisible) {
+        visibleNodeIds.add(node.id);
+        if (matchesSearch) {
+          matchedSearchNodeIds.add(node.id);
+        }
+      }
+
+      return {
+        ...node,
+        hidden: !isVisible,
+        style: {
+          ...node.style,
+          opacity: isVisible ? 1 : 0.15,
+          pointerEvents: isVisible ? 'auto' : ('none' as any),
+        },
+      };
+    });
+
+    // Apply edge filtering
+    const filteredEdges = originalEdges.map((edge) => {
+      const edgeType = String((edge.data as { linkKind?: string })?.linkKind || edge.type);
+      const isVisible = visibleEdgeTypes.has(edgeType);
+      
+      const sourceVisible = visibleNodeIds.has(edge.source);
+      const targetVisible = visibleNodeIds.has(edge.target);
+      const shouldShow = isVisible && sourceVisible && targetVisible;
+
+      return {
+        ...edge,
+        hidden: !shouldShow,
+        style: {
+          ...edge.style,
+          opacity: shouldShow ? 1 : 0.1,
+          pointerEvents: shouldShow ? 'auto' : ('none' as any),
+        },
+      };
+    });
+
+    setNodes(filteredNodes);
+    setEdges(filteredEdges);
+    setHighlightedNodeIds(matchedSearchNodeIds);
+  }, [visibleComponentTypes, visibleEdgeTypes, searchTerm, originalNodes, originalEdges, setNodes, setEdges, setHighlightedNodeIds]);
+
+  useEffect(() => {
+    if (!nodes.length || loading || !simResult || playbackIndex == null) return;
+    
+    // Get the nodes that are highlighted for this step
+    const stepResult = simResult.step_results[playbackIndex];
+    if (!stepResult) return;
+    
+    const highlightIds = getHighlightIdsForStep(stepResult, upgradeSteps, upgradeComponents);
+    if (highlightIds.size === 0) return;
+    
+    // Find the bounding box of highlighted nodes
+    const highlightedNodes = nodes.filter((n) => highlightIds.has(n.id));
+    if (highlightedNodes.length === 0) return;
+    
+    // Calculate bounds of highlighted nodes
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const node of highlightedNodes) {
+      const w = (node.width ?? 150) / 2;
+      const h = (node.height ?? 100) / 2;
+      minX = Math.min(minX, (node.position?.x ?? 0) - w);
+      minY = Math.min(minY, (node.position?.y ?? 0) - h);
+      maxX = Math.max(maxX, (node.position?.x ?? 0) + w);
+      maxY = Math.max(maxY, (node.position?.y ?? 0) + h);
+    }
+    
+    // Zoom to bounds with padding
     const t = window.setTimeout(() => {
-      fitView({ padding: 0.15, duration: 320 });
-    }, 80);
+      fitView({
+        nodes: highlightedNodes,
+        padding: 0.3,
+        duration: 400,
+      });
+    }, 100);
+    
     return () => window.clearTimeout(t);
-  }, [topologyPlanId, nodes.length, loading, fitView, simResult, playbackIndex]);
+  }, [playbackIndex, simResult, nodes, upgradeSteps, upgradeComponents, loading, fitView]);
 
   if (loadError) {
     return (
@@ -284,11 +400,18 @@ function FlowCanvasInner({
     );
   }
 
+  const hasNodes = nodes && nodes.length > 0;
+
   return (
     <div className="upgradeCanvasRf">
       {loading ? (
         <p className="upgradeCanvasLoading" role="status">
           Loading topology…
+        </p>
+      ) : null}
+      {!loading && !hasNodes ? (
+        <p className="upgradeCanvasLoading" role="status">
+          No topology nodes found. Create or load a topology plan first.
         </p>
       ) : null}
       <ReactFlow
@@ -305,10 +428,15 @@ function FlowCanvasInner({
         minZoom={0.08}
         maxZoom={1.5}
         onlyRenderVisibleElements
+        zoomOnScroll={false}
+        preventScrolling={false}
+        zoomOnPinch={true}
+        panOnScroll={false}
       >
         <Background gap={16} />
         <Controls />
         <MiniMap />
+        <FloatingComponentVisibilityPanel />
       </ReactFlow>
     </div>
   );

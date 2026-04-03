@@ -476,6 +476,10 @@ export function DrPlanFlowEditor({
           deleteKeyCode={[]}
           nodesDraggable
           elementsSelectable
+          zoomOnScroll={false}
+          preventScrolling={false}
+          zoomOnPinch={true}
+          panOnScroll={false}
         >
           <Background gap={16} />
           <Controls />

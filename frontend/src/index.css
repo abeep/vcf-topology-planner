@@ -729,34 +729,38 @@ body {
 
 .drToolbar {
   flex: 0 0 auto;
-  padding: 10px 16px;
+  padding: 8px 16px;
   border-bottom: 1px solid #d4d4d8;
-  background: #fff;
+  background: linear-gradient(to bottom, #ffffff, #fafafa);
 }
 
 .drToolbarTitle {
-  margin: 0 0 4px;
-  font-size: 0.75rem;
+  margin: 0;
+  font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: #71717a;
+  letter-spacing: 0.08em;
+  color: #52525b;
 }
 
 .drToolbarMeta {
-  margin: 0 0 10px;
-  font-size: 0.78rem;
-  color: #71717a;
+  margin: 0;
+  font-size: 0.75rem;
+  color: #a1a1a6;
 }
 
 .drToolbarMeta code {
-  font-size: 0.72rem;
+  font-size: 0.7rem;
+  background: #f4f4f5;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-family: "Monaco", "Menlo", monospace;
 }
 
 .drScope {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px 16px;
+  gap: 12px;
   align-items: flex-end;
 }
 
@@ -764,27 +768,29 @@ body {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 0.78rem;
-  color: #52525b;
+  font-size: 0.8rem;
+  color: #3f3f46;
+  font-weight: 500;
 }
 
 .drSelect,
 .drInput {
-  min-width: 180px;
-  padding: 6px 8px;
+  min-width: 160px;
+  padding: 5px 7px;
   border: 1px solid #d4d4d8;
-  border-radius: 6px;
+  border-radius: 4px;
   font: inherit;
-  font-size: 0.88rem;
+  font-size: 0.8rem;
 }
 
 .drBtnPrimary {
-  padding: 8px 14px;
+  padding: 6px 12px;
   border: none;
-  border-radius: 6px;
+  border-radius: 4px;
   background: #27272a;
   color: #fff;
   font: inherit;
+  font-size: 0.8rem;
   cursor: pointer;
 }
 
@@ -794,19 +800,20 @@ body {
 }
 
 .drBtnSecondary {
-  padding: 6px 12px;
+  padding: 5px 10px;
   border: 1px solid #d4d4d8;
-  border-radius: 6px;
+  border-radius: 4px;
   background: #fff;
   font: inherit;
+  font-size: 0.8rem;
   cursor: pointer;
 }
 
 .drBtnDanger {
   padding: 4px 8px;
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   border: 1px solid #fecaca;
-  border-radius: 6px;
+  border-radius: 4px;
   background: #fef2f2;
   color: #b91c1c;
   cursor: pointer;
@@ -827,17 +834,20 @@ body {
   display: flex;
   flex-direction: row;
   min-height: 0;
+  min-width: 0;
+  overflow: hidden;
   gap: 0;
 }
 
 .drPanel {
-  padding: 16px;
+  padding: 12px;
   overflow: auto;
+  min-height: 0;
 }
 
 .drPanelList {
-  flex: 0 0 340px;
-  max-width: 42vw;
+  flex: 0 0 320px;
+  max-width: 40vw;
   border-right: 1px solid #d4d4d8;
   background: #fff;
 }
@@ -845,7 +855,11 @@ body {
 .drPanelEditor {
   flex: 1 1 auto;
   min-width: 0;
+  min-height: 0;
   background: #fafafa;
+  padding: 12px;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .drPanelFlow {
@@ -893,28 +907,31 @@ body {
 }
 
 .drPanelHeading {
-  margin: 0 0 10px;
-  font-size: 0.85rem;
+  margin: 0 0 8px;
+  font-size: 0.8rem;
   font-weight: 700;
-  color: #3f3f46;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #52525b;
 }
 
 .drPanelHeading:not(:first-child) {
-  margin-top: 20px;
+  margin-top: 12px;
 }
 
 .drForm {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .drForm label {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  font-size: 0.78rem;
+  gap: 3px;
+  font-size: 0.75rem;
   color: #52525b;
+  font-weight: 500;
 }
 
 .drPlanList {
@@ -923,15 +940,15 @@ body {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .drPlanRow {
   display: flex;
   align-items: stretch;
-  gap: 6px;
+  gap: 4px;
   border: 1px solid #e4e4e7;
-  border-radius: 8px;
+  border-radius: 4px;
   background: #fafafa;
   overflow: hidden;
 }
@@ -971,18 +988,18 @@ body {
 
 .drMuted {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   color: #71717a;
 }
 
 .drDetailHeader h3 {
-  margin: 0 0 6px;
-  font-size: 1.1rem;
+  margin: 0 0 4px;
+  font-size: 1rem;
 }
 
 .drDetailSub {
-  margin: 0 0 14px;
-  font-size: 0.85rem;
+  margin: 0 0 10px;
+  font-size: 0.75rem;
   color: #52525b;
 }
 
@@ -1028,14 +1045,14 @@ body {
 
 /* Upgrade workspace — detail + simulation */
 .upgradeDetail {
-  padding: 4px 4px 8px;
+  padding: 2px 2px 4px;
   overflow: auto;
-  max-height: calc(100vh - 140px);
+  max-height: calc(100vh - 130px);
 }
 
 .upgradeSubhead {
-  margin: 0 0 8px;
-  font-size: 0.95rem;
+  margin: 0 0 6px;
+  font-size: 0.9rem;
   font-weight: 700;
   color: #18181b;
 }
@@ -1043,13 +1060,13 @@ body {
 .upgradeTable {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
 }
 
 .upgradeTable th,
 .upgradeTable td {
   border: 1px solid #e4e4e7;
-  padding: 6px 8px;
+  padding: 5px 7px;
   text-align: left;
 }
 
@@ -1059,12 +1076,12 @@ body {
 }
 
 .upgradeTableDense td {
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   vertical-align: top;
 }
 
 .upgradeActions {
-  margin: 16px 0;
+  margin: 12px 0;
 }
 
 .upgradeSim {
@@ -1074,15 +1091,15 @@ body {
 }
 
 .upgradeSimIntro {
-  margin: 0 0 12px;
+  margin: 0 0 8px;
 }
 
 .upgradeSimRow {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 10px;
   align-items: flex-end;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
 }
 
 .upgradeSimRow label {
@@ -1433,14 +1450,30 @@ body {
 }
 
 .upgradeCanvasIntro {
-  margin: 0 0 10px;
-  font-size: 0.82rem;
-  line-height: 1.45;
+  margin: 0 0 6px;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+/* Playback controls and legend shown below the canvas */
+.upgradeCanvasPlaybackTop {
+  margin-top: 8px;
+  margin-bottom: 0;
+  padding: 8px 10px;
+  background: #f0f9ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 6px;
+}
+
+.upgradeCanvasPlaybackTop .upgradeStepLegend {
+  margin-bottom: 6px;
+  max-height: 60px;
+  overflow-y: auto;
 }
 
 .upgradeCanvasRf {
-  height: min(52vh, 520px);
-  min-height: 320px;
+  height: min(65vh, 700px);
+  min-height: 400px;
   position: relative;
   border: 1px solid #e4e4e7;
   border-radius: 10px;
@@ -1732,3 +1765,59 @@ body {
   background: #fef2f2;
   color: #991b1b;
 }
+
+/* Floating Replay Controls */
+.floatingControlsPanel {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  width: 280px;
+  background: #ffffff;
+  border: 1px solid #d4d4d8;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+  animation: slideInUp 0.3s ease-out;
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.floatingControlsHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border-bottom: 1px solid #e4e4e7;
+  background: linear-gradient(to bottom, #ffffff, #fafafa);
+  border-radius: 8px 8px 0 0;
+}
+
+.floatingControlsContent {
+  padding: 12px;
+  max-height: calc(100vh - 200px);
+  overflow-y: auto;
+}
+
+.floatingControlsContent label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.floatingControlsContent input,
+.floatingControlsContent select {
+  font-size: 0.75rem;
+  padding: 4px 6px;
+  border: 1px solid #d4d4d8;
+  border-radius: 4px;
+}
+

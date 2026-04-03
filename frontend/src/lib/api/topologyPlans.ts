@@ -24,3 +24,30 @@ export function fetchTopologyPlans(params: {
   const suffix = q.toString() ? `?${q.toString()}` : "";
   return apiFetch<TopologyPlanRead[]>(`/topology-plans${suffix}`);
 }
+
+export async function saveTopologyDefinition(
+  name: string,
+  definition: any,
+  customerId?: string,
+  siteId?: string,
+  tenantId?: string,
+): Promise<TopologyPlanRead> {
+  const payload = {
+    customer_id: customerId || "10000000-0000-0000-0000-000000000001",
+    site_id: siteId || "10000000-0000-0000-0000-000000000011",
+    tenant_id: tenantId || "10000000-0000-0000-0000-000000000031",
+    name,
+    description: `VCF ${definition.vcfVersion} - ${Object.keys(definition.components || {}).length} components`,
+    status: "draft",
+    source_type: "definition",
+    metadata: {
+      definition: definition,
+      savedAt: new Date().toISOString(),
+    },
+  };
+
+  return apiFetch<TopologyPlanRead>("/topology-plans", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}

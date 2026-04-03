@@ -1,0 +1,280 @@
+/* Topology List Page */
+.tlp-root {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #ffffff;
+}
+
+.tlp-header {
+  padding: 32px 24px;
+  border-bottom: 1px solid #e5e7eb;
+  background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+}
+
+.tlp-title {
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.tlp-subtitle {
+  margin: 8px 0 0;
+  font-size: 0.95rem;
+  color: #6b7280;
+}
+
+.tlp-content {
+  flex: 1;
+  overflow: auto;
+  padding: 32px 24px;
+}
+
+.tlp-loading,
+.tlp-error,
+.tlp-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  gap: 16px;
+  text-align: center;
+}
+
+.tlp-loading {
+  color: #6b7280;
+  font-size: 1rem;
+}
+
+.tlp-error {
+  color: #dc2626;
+}
+
+.tlp-error p {
+  margin: 0 0 16px;
+  font-size: 0.95rem;
+}
+
+.tlp-empty p {
+  margin: 0;
+  color: #6b7280;
+  font-size: 0.95rem;
+}
+
+.tlp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+
+/* Card Styles */
+.tlp-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 20px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.tlp-card:hover {
+  border-color: #3b82f6;
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.15);
+  transform: translateY(-2px);
+}
+
+/* New Card */
+.tlp-card-new {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  border: 2px dashed #3b82f6;
+  align-items: center;
+  justify-content: center;
+  min-height: 180px;
+}
+
+.tlp-card-new:hover {
+  background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+  border-color: #2563eb;
+}
+
+.tlp-card-icon {
+  font-size: 2.5rem;
+  font-weight: 300;
+  color: #3b82f6;
+}
+
+.tlp-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.tlp-card-title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #1f2937;
+  margin: 0;
+}
+
+.tlp-card-new .tlp-card-title {
+  font-size: 1.2rem;
+  text-align: center;
+  width: 100%;
+}
+
+.tlp-card-subtitle {
+  text-align: center;
+  color: #6b7280;
+  font-size: 0.9rem;
+}
+
+.tlp-card-new .tlp-card-subtitle {
+  color: #3b82f6;
+}
+
+.tlp-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tlp-badge-draft {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.tlp-badge-defined {
+  background: #dbeafe;
+  color: #0c4a6e;
+}
+
+.tlp-badge-active {
+  background: #d1fae5;
+  color: #065f46;
+}
+
+.tlp-card-description {
+  color: #6b7280;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  margin: 0;
+  flex: 1;
+}
+
+.tlp-card-meta {
+  display: flex;
+  gap: 8px;
+  font-size: 0.85rem;
+  color: #9ca3af;
+  padding-top: 8px;
+  border-top: 1px solid #f3f4f6;
+}
+
+.tlp-meta-label {
+  font-weight: 500;
+  color: #6b7280;
+}
+
+.tlp-card-action {
+  background: #3b82f6;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  align-self: flex-start;
+  margin-top: 4px;
+}
+
+.tlp-card-action:hover {
+  background: #2563eb;
+}
+
+.tlp-card-action:active {
+  background: #1d4ed8;
+}
+
+/* Footer */
+.tlp-footer {
+  padding: 20px 24px;
+  border-top: 1px solid #e5e7eb;
+  background: #f9fafb;
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+}
+
+/* Buttons */
+.tlp-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  outline: none;
+}
+
+.tlp-btn-primary {
+  background: #3b82f6;
+  color: #ffffff;
+}
+
+.tlp-btn-primary:hover {
+  background: #2563eb;
+}
+
+.tlp-btn-secondary {
+  background: #e5e7eb;
+  color: #1f2937;
+  border: 1px solid #d1d5db;
+}
+
+.tlp-btn-secondary:hover {
+  background: #d1d5db;
+  border-color: #9ca3af;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .tlp-header {
+    padding: 20px 16px;
+  }
+
+  .tlp-title {
+    font-size: 1.5rem;
+  }
+
+  .tlp-content {
+    padding: 16px;
+  }
+
+  .tlp-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .tlp-footer {
+    flex-direction: column-reverse;
+  }
+
+  .tlp-btn {
+    width: 100%;
+  }
+}

@@ -1,0 +1,343 @@
+/* BOM Material Report Panel */
+.bomrp-panel {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+
+.bomrp-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e5e7eb;
+  background: linear-gradient(135deg, #f9fafb 0%, #f3f4f6 100%);
+}
+
+.bomrp-title {
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #1f2937;
+}
+
+.bomrp-close-btn {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  cursor: pointer;
+  color: #6b7280;
+  padding: 0;
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.bomrp-close-btn:hover {
+  background: rgba(0, 0, 0, 0.05);
+  color: #1f2937;
+}
+
+/* Content */
+.bomrp-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Summary Cards */
+.bomrp-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+}
+
+.bomrp-summary-card {
+  background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+  border: 1px solid #93c5fd;
+  border-radius: 8px;
+  padding: 12px;
+  text-align: center;
+}
+
+.bomrp-summary-label {
+  font-size: 0.8rem;
+  color: #1e40af;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  margin-bottom: 4px;
+}
+
+.bomrp-summary-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #0c4a6e;
+}
+
+/* Section Title */
+.bomrp-section-title {
+  margin: 0 0 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1f2937;
+  border-bottom: 2px solid #e5e7eb;
+  padding-bottom: 8px;
+}
+
+/* Table */
+.bomrp-table-wrapper {
+  overflow-x: auto;
+}
+
+.bomrp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.bomrp-table thead {
+  background: #f3f4f6;
+  border-bottom: 2px solid #d1d5db;
+}
+
+.bomrp-table th {
+  padding: 12px;
+  text-align: left;
+  font-weight: 600;
+  color: #374151;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.bomrp-table tbody tr {
+  border-bottom: 1px solid #e5e7eb;
+  transition: background 0.2s ease;
+}
+
+.bomrp-table tbody tr:hover {
+  background: #f9fafb;
+}
+
+.bomrp-table td {
+  padding: 12px;
+  vertical-align: middle;
+}
+
+.bomrp-component-type {
+  font-weight: 500;
+  color: #1f2937;
+}
+
+.bomrp-text-right {
+  text-align: right;
+  color: #374151;
+}
+
+.bomrp-cell-total {
+  font-weight: 600;
+  color: #065f46;
+  background: #ecfdf5;
+}
+
+.bomrp-table-row-total {
+  background: #f0fdf4;
+  border-top: 2px solid #d1d5db;
+  border-bottom: 2px solid #d1d5db;
+}
+
+.bomrp-table-row-total td {
+  padding: 12px;
+  color: #15803d;
+}
+
+/* Cost Breakdown */
+.bomrp-breakdown-items {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bomrp-breakdown-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px;
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+}
+
+.bomrp-breakdown-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  color: #1f2937;
+}
+
+.bomrp-breakdown-color {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+
+.bomrp-color-hardware {
+  background: #f59e0b;
+}
+
+.bomrp-color-software {
+  background: #8b5cf6;
+}
+
+.bomrp-color-licensing {
+  background: #10b981;
+}
+
+.bomrp-breakdown-value {
+  font-weight: 600;
+  color: #374151;
+  font-size: 0.95rem;
+}
+
+/* Licensing */
+.bomrp-licensing-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bomrp-licensing-list li {
+  padding: 8px 12px;
+  background: #f0fdf4;
+  border-left: 3px solid #10b981;
+  font-size: 0.9rem;
+  color: #15803d;
+}
+
+/* Actions */
+.bomrp-actions {
+  display: flex;
+  gap: 8px;
+  padding: 16px 20px;
+  border-top: 1px solid #e5e7eb;
+  background: #f9fafb;
+  flex-wrap: wrap;
+}
+
+.bomrp-btn {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  outline: none;
+  flex: 1;
+  min-width: 120px;
+}
+
+.bomrp-btn-primary {
+  background: #3b82f6;
+  color: #ffffff;
+}
+
+.bomrp-btn-primary:hover {
+  background: #2563eb;
+}
+
+.bomrp-btn-primary:active {
+  background: #1d4ed8;
+}
+
+.bomrp-btn-secondary {
+  background: #e5e7eb;
+  color: #1f2937;
+  border: 1px solid #d1d5db;
+}
+
+.bomrp-btn-secondary:hover {
+  background: #d1d5db;
+  border-color: #9ca3af;
+}
+
+/* Scrollbar */
+.bomrp-content::-webkit-scrollbar {
+  width: 8px;
+}
+
+.bomrp-content::-webkit-scrollbar-track {
+  background: #f3f4f6;
+}
+
+.bomrp-content::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 4px;
+}
+
+.bomrp-content::-webkit-scrollbar-thumb:hover {
+  background: #9ca3af;
+}
+
+.bomrp-table-wrapper::-webkit-scrollbar {
+  height: 6px;
+}
+
+.bomrp-table-wrapper::-webkit-scrollbar-track {
+  background: #f3f4f6;
+}
+
+.bomrp-table-wrapper::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 3px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .bomrp-panel {
+    border-radius: 0;
+  }
+
+  .bomrp-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .bomrp-breakdown-item {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .bomrp-actions {
+    flex-direction: column;
+  }
+
+  .bomrp-btn {
+    min-width: auto;
+  }
+
+  .bomrp-table {
+    font-size: 0.8rem;
+  }
+
+  .bomrp-table th,
+  .bomrp-table td {
+    padding: 8px;
+  }
+}

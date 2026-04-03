@@ -1,6 +1,6 @@
 import type { Edge, Node } from "reactflow";
 
-import { ensureTopologyLayerBands, yForNodeCenteredInPanel } from "./topologyPanels";
+import { ensureTopologyLayerBands } from "./topologyPanels";
 
 function isFixedBackgroundNode(n: Node): boolean {
   const d = (n.data ?? {}) as { excludeFromTree?: boolean };
@@ -114,10 +114,28 @@ function toAbsoluteLayoutNode(n: Node, pos: { x: number; y: number }): Node {
 }
 
 /**
- * Band-aware deterministic layout (hierarchy-first).
+ * Band-aware deterministic layout with multi-row support (hierarchy-first).
  * Ensures the six canonical topology panel rows (layer bands) exist, then places nodes horizontally per layer
- * inside the matching panel band.
+ * inside the matching panel band. When a layer has more than MAX_NODES_PER_ROW, nodes wrap to additional rows.
+ * Dynamically expands panel heights to accommodate wrapped rows.
  */
+const MAX_NODES_PER_ROW = 4; // Reduced from 5 to 4 for better spacing
+const ROW_HEIGHT = 140; // Increased from 120 to 140 for better vertical spacing
+
+/** Calculate the number of rows needed for a given number of nodes */
+function calculateRowsNeeded(nodeCount: number): number {
+  return Math.ceil(nodeCount / MAX_NODES_PER_ROW);
+}
+
+/** Calculate minimum panel height needed for a layer with given number of nodes */
+function calculatePanelHeightForLayer(nodeCount: number): number {
+  if (nodeCount === 0) return 180; // Minimum default height
+  const rowsNeeded = calculateRowsNeeded(nodeCount);
+  if (rowsNeeded === 1) return 180; // Default single-row height
+  // For multiple rows: base height + (extra rows * ROW_HEIGHT)
+  return 180 + (rowsNeeded - 1) * ROW_HEIGHT;
+}
+
 export async function layoutWithElk(nodes: Node[], edges: Edge[]) {
   const withPanels = ensureTopologyLayerBands(nodes);
   const fixedNodes = withPanels.filter(isFixedBackgroundNode);
@@ -130,23 +148,31 @@ export async function layoutWithElk(nodes: Node[], edges: Edge[]) {
     if (!parentByChild.has(e.target)) parentByChild.set(e.target, e.source);
   });
 
-  const layerYFallback: Record<number, number> = {
-    0: 36,
-    1: 220,
-    2: 420,
-    3: 600,
-    4: 780,
-    5: 950,
-  };
-
   const groups = new Map<number, Node[]>();
   layoutNodes.forEach((n) => {
     const l = layerForType(apiType(n));
     groups.set(l, [...(groups.get(l) ?? []), n]);
   });
 
+  // Calculate panel height adjustments
+  const panelHeightAdjustments = new Map<number, number>();
+  for (const [layer, nodeArray] of groups.entries()) {
+    const requiredHeight = calculatePanelHeightForLayer(nodeArray.length);
+    panelHeightAdjustments.set(layer, requiredHeight);
+  }
+
+  // Recalculate Y positions based on expanded panel heights
+  let cumulativeY = 0;
+  const adjustedLayerY: Record<number, number> = {};
+  for (let layer = 0; layer <= 5; layer++) {
+    adjustedLayerY[layer] = cumulativeY;
+    const panelHeight = panelHeightAdjustments.get(layer) ?? 168;
+    cumulativeY += panelHeight + 10; // Add 10px gap between panels
+  }
+
   const placedX = new Map<string, number>();
   const next = new Map<string, Node>();
+  const panelUpdates = new Map<number, { newHeight: number; newY: number }>();
 
   const sortedLayers = [...groups.keys()].sort((a, b) => a - b);
   for (const layer of sortedLayers) {
@@ -160,23 +186,74 @@ export async function layoutWithElk(nodes: Node[], edges: Edge[]) {
       return a.id.localeCompare(b.id);
     });
 
-    const spacing = layer === 4 ? 220 : 260;
-    const totalW = Math.max(1, arr.length - 1) * spacing;
-    const startX = Math.max(60, 660 - totalW / 2);
+    const spacing = layer === 4 ? 280 : 320; // Increased from 220/260 for better horizontal spacing
+    const baseY = adjustedLayerY[layer];
+    const panelHeight = panelHeightAdjustments.get(layer) ?? 180;
+    
+    // Store panel updates for layer band nodes
+    panelUpdates.set(layer, { newHeight: panelHeight, newY: baseY });
 
-    /** One shared row Y per layer so nodes align horizontally; centering uses max height in the row. */
-    const maxH = Math.max(1, ...arr.map((n) => nodeSize(n).height));
-    const fallbackY = layerYFallback[layer] ?? arr[0]?.position.y ?? 0;
-    const rowY = yForNodeCenteredInPanel(layer, maxH, fallbackY);
+    // Split nodes into rows (max MAX_NODES_PER_ROW per row)
+    const rows: Node[][] = [];
+    for (let i = 0; i < arr.length; i += MAX_NODES_PER_ROW) {
+      rows.push(arr.slice(i, i + MAX_NODES_PER_ROW));
+    }
 
-    arr.forEach((n, idx) => {
-      const x = startX + idx * spacing;
-      placedX.set(n.id, x);
-      next.set(n.id, toAbsoluteLayoutNode(n, { x, y: rowY }));
+    // Position each row
+    rows.forEach((rowNodes, rowIndex) => {
+      // Calculate max height in this row
+      const maxH = Math.max(1, ...rowNodes.map((n) => nodeSize(n).height));
+      
+      // Vertical padding/spacing between rows - increased for more space
+      const ROW_VERTICAL_PADDING = 28; // Increased to 28px for better spacing
+      
+      // Calculate Y position for this row within the panel
+      let rowY: number;
+      if (rowIndex === 0) {
+        // First row: centered in the 180px space
+        rowY = baseY + 28 + (180 - 16 - maxH) / 2;
+      } else {
+        // Subsequent rows: positioned with ROW_HEIGHT spacing + padding
+        rowY = baseY + 28 + (rowIndex * ROW_HEIGHT) + ROW_VERTICAL_PADDING;
+      }
+
+      // Calculate total width needed for this row
+      const totalW = Math.max(1, rowNodes.length - 1) * spacing;
+      const startX = Math.max(60, 660 - totalW / 2);
+
+      // Position nodes in this row
+      rowNodes.forEach((n, idx) => {
+        const x = startX + idx * spacing;
+        placedX.set(n.id, x);
+        next.set(n.id, toAbsoluteLayoutNode(n, { x, y: rowY }));
+      });
     });
   }
 
-  const nextNodes = withPanels.map((n) => next.get(n.id) ?? fixedNodes.find((f) => f.id === n.id) ?? n);
+  // Update layer band nodes with new positions and heights
+  const nextNodes = withPanels.map((n) => {
+    if (n.type === "layerBand") {
+      const metadata = (n.data as any)?.metadata as any;
+      const layerNum = metadata?.bandLayer ?? -1;
+      const update = panelUpdates.get(layerNum);
+      if (update) {
+        return {
+          ...n,
+          position: { ...n.position, y: update.newY },
+          style: { ...n.style, height: update.newHeight },
+          data: {
+            ...n.data,
+            metadata: {
+              ...((n.data as any)?.metadata || {}),
+              bandHeight: update.newHeight,
+            },
+          },
+        };
+      }
+    }
+    return next.get(n.id) ?? fixedNodes.find((f) => f.id === n.id) ?? n;
+  });
+
   return { nodes: nextNodes, edges };
 }
 
